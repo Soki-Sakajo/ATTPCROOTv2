@@ -1,7 +1,7 @@
 //#define debug_mode
 //#define catima_check
 //#define nom_check
-//#define kine_comp
+//#define kine_comp //compare kinematics with bragg curve fits or not.
 //#define states_check
 //#define gsgs_check
 //#define vertex_depth
@@ -32,6 +32,7 @@ std::vector<Double_t> cal_vertz_para(vector<pair<Double_t, Double_t>> lise_data)
 Double_t est_vertz(std::vector<Double_t> &vertz_para, Double_t Ebeam);
 Double_t cal_rho(Double_t Pmatm); //particle number density; Y = sigm * Ib * rho * dz
 TGraph* read_crosssection(TString crossFile);
+TGraph* read_crosssection_lab(TString crossFile);
 
 void c12_12c12c_ana_76matm_vertcorre(){
    //copy from kine.C 2026/05/06 12:20
@@ -88,7 +89,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    const Int_t Emax = 40; // CAUTION! This is C.M.!! 
    const Int_t Ebin = 40;
    const Int_t hEbin = Ebin * 10;
-   std::vector<std::vector<Double_t>> sig_E(2, std::vector<Double_t>(0));
+   std::vector<std::vector<Double_t>> sig_E(3, std::vector<Double_t>(0));
 
    bool kine_comp_b = false;
    Int_t run_start = runNums.front();
@@ -268,9 +269,9 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TF1 *angle_xy = new TF1("angle_xy", "x", -200, 200);
 
    //   TGraph *cross_gsgs_cm90 = read_crosssection("./sim_temp/c12c12_gsgs_theta_90_Ecm_mb_sr_10-38MeV.txt");
-   TGraph *emlin = read_crosssection("./sim_temp/c12c12_gsgs_theta_90_Ecm_mb_sr_10-38MeV.txt"); //H.Emling et.al NPA 211 (1973) 600-616 fig.3
-   TGraph *wiela = read_crosssection("./sim_temp/c12c12_gsgs_theta_90_Ecm_mb_sr_20-30MeV.txt"); //R.Wieland et.al PRC vol.8 num.1 (1973) 37-45 fig.8
-   TGraph *reill = read_crosssection("./sim_temp/c12c12_gsgs_theta_90_Ecm_mb_sr_13-38MeV.txt"); //W.Reilly et.al Nuovo Cimento A 13 (1973) 913-922 fig.2
+   TGraph *emlin_90 = read_crosssection_lab("./cross_section_files/c12c12_gsgs_theta_90_Elab_mb_sr_10-38MeV.txt"); //H.Emling et.al NPA 211 (1973) 600-616 fig.3
+   TGraph *reill_90 = read_crosssection("./cross_section_files/c12c12_gsgs_theta_90_Ecm_mb_sr_13-38MeV.txt"); //W.Reilly et.al Nuovo Cimento A 13 (1973) 913-922 fig.2
+   TGraph *wiela_gsgs_90 = read_crosssection("./cross_section_files/c12c12_gsgs_theta_90_Ecm_mb_sr_20-30MeV.txt"); //R.Wieland et.al PRC vol.8 num.1 (1973) 37-45 fig.8
 
    std::vector<TGraph*> kine_gsgs_i = {
       kine_gsgs_0, kine_gsgs_50, kine_gsgs_100, kine_gsgs_150, kine_gsgs_200, kine_gsgs_250,
@@ -408,10 +409,14 @@ void c12_12c12c_ana_76matm_vertcorre(){
    // ... .. using dEdx
 
    // ... kinematics 
-   TH2F *h_kineE_thetalab_carbon = new TH2F("h_kineE_thetalab_carbon", "h_kineE_thetalab_carbon;#theta_{LAB} [deg];roughKinE [MeV]", 180, 0, 180, 600, 0, 60);
-   TH2F *h_kineE_thetalab_gsgs = new TH2F("h_kineE_thetalab_gsgs", "h_kineE_thetalab_gsgs;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 60, 0, 60);
-   TH2F *h_kineE_thetalab_gsex = new TH2F("h_kineE_thetalab_gsex", "h_kineE_thetalab_gsex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 60, 0, 60);
-   TH2F *h_kineE_thetalab_exex = new TH2F("h_kineE_thetalab_exex", "h_kineE_thetalab_exex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 60, 0, 60);
+   TH2F *h_kineE_thetalab_carbon = new TH2F("h_kineE_thetalab_carbon", "h_kineE_thetalab_carbon;#theta_{LAB} [deg];roughKinE [MeV]", 180, 0, 180, 700, 0, 70);
+   TH2F *h_kineE_thetalab_gsgs = new TH2F("h_kineE_thetalab_gsgs", "h_kineE_thetalab_gsgs;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
+   TH2F *h_kineE_thetalab_gsex = new TH2F("h_kineE_thetalab_gsex", "h_kineE_thetalab_gsex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
+   TH2F *h_kineE_thetalab_exex = new TH2F("h_kineE_thetalab_exex", "h_kineE_thetalab_exex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
+
+   TH2F *h_kineE_range_cut12c_ela = new TH2F("h_kineE_range_cut12c_ela", "h_kineE_range_cut12c_ela;Range [mm];vertKinE [MeV]", 350, 0, 700, 65, 0, 65);
+   TH2F *h_kineE_range_gsgs = new TH2F("h_kineE_range_gsgs", "h_kineE_range_gsgs;Range [mm];vertKinE [MeV]", 350, 0, 700, 65, 0, 65);
+
    TH2F *h_sumkine_kineE_gsgs = new TH2F("h_sumkine_kineE_gsgs", "h_sumkine_kineE_gsgs;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
    TH2F *h_sumkine_kineE_ver_gsgs = new TH2F("h_sumkine_kineE_ver_gsgs", "h_sumkine_kineE_gsgs;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
    TH2F *h_sumkine_kineE_gsgs_cm90 = new TH2F("h_sumkine_kineE_gsgs_cm90", "h_sumkine_kineE_gsgs_cm90;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
@@ -990,16 +995,19 @@ void c12_12c12c_ana_76matm_vertcorre(){
                      DeltaE = Ebeam - SumkineE;
                      h_sumkine_verz_cut12c_ela->Fill(vtz, SumkineE);
                      h_sumkine_ver_Ebeam_cut12c_ela->Fill(Ebeam, SumkineE);
+                     h_kineE_range_cut12c_ela->Fill(vertex_range[0], vertex_KinE[0]);
+                     h_kineE_range_cut12c_ela->Fill(vertex_range[1], vertex_KinE[1]);
                      h_dE_12c->Fill(DeltaE);
                   }
                   //                  if (theta_gsgs->IsInside(track_theta[0], track_theta[1])){
                   //                  if (theta_gsgs->IsInside(track_theta[0], track_theta[1]) && kine_gsgs_cut->IsInside(Ebeam, vertex_KinE[0] + vertex_KinE[1])){
                   //                  if (kine_gsgs_cut->IsInside(Ebeam, SumkineE)){
-                  if (DeltaE > -4.0 && DeltaE <= 2.25){
+                  //                  if (DeltaE > -4.0 && DeltaE <= 2.25){
+                  if (DeltaE > -2.0 && DeltaE <= 2.25){
                      h_sum_theta_gsgs -> Fill(sum_theta);
                      // Using new kinematics energy by calculation of new range from vertex to last point of track
-                     h_kineE_thetalab_gsgs -> Fill(track_theta[0], vertex_KinE[0]);
-                     h_kineE_thetalab_gsgs -> Fill(track_theta[1], vertex_KinE[1]);
+                     //                     h_kineE_thetalab_gsgs -> Fill(track_theta[0], vertex_KinE[0]);
+                     //                     h_kineE_thetalab_gsgs -> Fill(track_theta[1], vertex_KinE[1]);
                      //                     h_thetalab_thetalab_gsgs -> Fill(track_theta[0], track_theta[1]);
                      if (!kine_comp_b){
                         h_sumkine_kineE_gsgs->Fill(SumkineE, vertex_KinE[0]);
@@ -1013,6 +1021,10 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_thetalab_thetalab_gsgs -> Fill(track_theta[0], track_theta[1]);
                         h_philab_philab_gsgs -> Fill(track_phi[0], track_phi[1]);
                         h_dE_gsgs->Fill(DeltaE);
+                        h_kineE_thetalab_gsgs -> Fill(track_theta[0], vertex_KinE[0]);
+                        h_kineE_thetalab_gsgs -> Fill(track_theta[1], vertex_KinE[1]);
+                        h_kineE_range_gsgs->Fill(vertex_range[0], vertex_KinE[0]);
+                        h_kineE_range_gsgs->Fill(vertex_range[1], vertex_KinE[1]);
                         if(!kine_comp_b){
                            h_sumkine_verz_gsgs->Fill(vtz, SumkineE);
                            h_sumkine_Ebeam_gsgs->Fill(Ebeam, SumkineE);
@@ -1163,9 +1175,11 @@ void c12_12c12c_ana_76matm_vertcorre(){
 
    // scale hist of cross section
 
-   //   Double_t scale = 1e-1; // scale factor for cross section
-   TGraph *scale_gsgs_cm90 = (TGraph*) emlin -> Clone("scale_gsgs_cm90");
-   Double_t scale = h_Ebcm_gsgs_cm90 -> GetMinimum(0.0) / TMath::MinElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY());
+   TGraph *scale_gsgs_cm90 = (TGraph*) reill_90 -> Clone("scale_gsgs_cm90");
+   // scale factor for cross section
+   //   Double_t scale = 1e-1;
+   //   Double_t scale = h_Ebcm_gsgs_cm90 -> GetMinimum(0.0) / TMath::MinElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY());
+   Double_t scale = 1;
    Double_t gmin_ori = TMath::MinElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY()) * scale;
    Double_t gmax_ori = TMath::MaxElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY()) * scale;
    for (Int_t i = 0; i < scale_gsgs_cm90 -> GetN(); i++){
@@ -1192,6 +1206,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
       Double_t dz = -1;
       Double_t Etem = -1;
       Double_t sigm = -1;
+      Double_t err_sigm = -1;
       Etem = Emax - dE * i;
       if (est_vertz(vertz_para, 2 * Etem) < 0 && est_vertz(vertz_para, 2 * (Etem - dE)) < 0){
          continue;
@@ -1218,12 +1233,14 @@ void c12_12c12c_ana_76matm_vertcorre(){
                   << ", endbin = " << h_Ebcm_gsgs_cm90_cs -> FindBin(Etem -dE) << ", Y = " << Y << std::endl;
       */
       sigm = Y / n_b / rho / dz / domega;
+      err_sigm = TMath::Sqrt(Y) / n_b / rho / dz / domega;
       /*
       std::cout << "debug: cross-section calculation!! i: " << i << ", Y: " << Y << ", n_b: " << n_b << ", rho: " << rho
                   << ", dz: " << dz << ", domega: " << domega << ", Y: " << Y << ", sigm: " << sigm << std::endl;
       */
       sig_E[0].push_back(Etem - dE /2);
       sig_E[1].push_back(sigm);
+      sig_E[2].push_back(err_sigm);
    }
    /*
    if (Ebin != sig_E.at(0).size()){
@@ -1234,6 +1251,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
 #endif
 
    TGraph *sigma_Ebcm_gsgs_cm90 = new TGraph(sig_E.at(0).size(), sig_E.at(0).data(), sig_E.at(1).data());
+   TGraphErrors *sigma_Ebcm_gsgs_cm90_e = new TGraphErrors(sig_E.at(0).size(), sig_E.at(0).data(), sig_E.at(1).data(), 0, sig_E.at(2).data());
+   //   TGraph *sigma_Ebcm_gsgs_cm90_sub = (TGraph*) sigma_Ebcm_gsgs_cm90 -> Clone("sigma_Ebcm_gsgs_cm90_sub");
 
 #ifdef nom_check
    TCanvas *c1 = new TCanvas("c1", "c1");
@@ -1924,117 +1943,64 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_sumkine_kineE_gsgs_cm90->Draw("colz");
    sum_kine_beam->Draw("same");
 
+   TCanvas *c34 = new TCanvas("c34", "c34", 1000, 1000);
+   c34->Divide(2, 2);
+   c34->cd(1);
+   h_philab_philab_cutphi->SetDirectory(0);
+   h_philab_philab_cutphi->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_cutphi->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_cutphi->SetTitle(Form("Phi_LAB Phi_LAB (phi1-phi2-180 < %d )", (int)del_phi));
+   gPad->SetLogz();
+   h_philab_philab_cutphi->SetMinimum(1);
+   h_philab_philab_cutphi->Draw("colz");
+   c34->cd(2);
+   h_philab_philab_12c12c->SetDirectory(0);
+   h_philab_philab_12c12c->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c->SetTitle(Form("Phi_LAB Phi_LAB (12c12c)"));
+   gPad->SetLogz();
+   h_philab_philab_12c12c->SetMinimum(1);
+   h_philab_philab_12c12c->Draw("colz");
+   c34->cd(3);
+   h_philab_philab_gsgs->SetDirectory(0);
+   h_philab_philab_gsgs->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs->SetTitle(Form("Phi_LAB Phi_LAB (gsgs)"));
+   gPad->SetLogz();
+   h_philab_philab_gsgs->SetMinimum(1);
+   h_philab_philab_gsgs->Draw("colz");
+   c34->cd(4);
+   h_philab_philab_gsgs_cm90->SetDirectory(0);
+   h_philab_philab_gsgs_cm90->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs_cm90->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs_cm90->SetTitle(Form("Phi_LAB Phi_LAB (gsgs,  43<#theta_1<47 or 43<#theta_2<47)"));
+   gPad->SetLogz();
+   h_philab_philab_gsgs_cm90->SetMinimum(1);
+   h_philab_philab_gsgs_cm90->Draw("colz");
+
+   TCanvas *c35 = new TCanvas("c35", "c35");
+   c35->cd();
+   h_Ebcm_DeltaE_gsgs_cm90->SetDirectory(0);
+   h_Ebcm_DeltaE_gsgs_cm90->Draw("colz");
+
 #endif
 
 #ifdef vertex_depth
    draw_dep("c40", "gsgs", "full", n_group, n_div, h_kineE_thetalab_gsgs_index, kine_gsgs_i);
    //   draw_dep("c41", "gsgs", "center", n_group, n_div, h_kineE_thetalab_gsgs_index, kine_gsgs_i);
-   draw_dep("c42", "gsex", "full", n_group, n_div, h_kineE_thetalab_gsex_index, kine_gsex_i);
-   //   draw_dep("c43", "gsex", "center", n_group, n_div, h_kineE_thetalab_gsex_index, kine_gsex_i);
-   draw_dep("c44", "exex", "full", n_group, n_div, h_kineE_thetalab_exex_index, kine_exex_i);
-   //   draw_dep("c45", "exex", "center", n_group, n_div, h_kineE_thetalab_exex_index, kine_exex_i);
+   //   draw_dep("c42", "gsgs", "edge", n_group, n_div, h_kineE_thetalab_gsgs_index, kine_gsgs_i);
+   draw_dep("c43", "gsex", "full", n_group, n_div, h_kineE_thetalab_gsex_index, kine_gsex_i);
+   //   draw_dep("c44", "gsex", "center", n_group, n_div, h_kineE_thetalab_gsex_index, kine_gsex_i);
+   //   draw_dep("c45", "gsex", "edge", n_group, n_div, h_kineE_thetalab_gsex_index, kine_gsex_i);
+   draw_dep("c46", "exex", "full", n_group, n_div, h_kineE_thetalab_exex_index, kine_exex_i);
+   //   draw_dep("c47", "exex", "center", n_group, n_div, h_kineE_thetalab_exex_index, kine_exex_i);
+   //   draw_dep("c48", "exex", "edge", n_group, n_div, h_kineE_thetalab_exex_index, kine_exex_i);
 
 #endif
 
 #ifdef rough_cross
    TCanvas *c50 = new TCanvas("c50", "c50");
    c50->cd();
-   h_Ebcm_gsgs_cm90->SetDirectory(0);
-   h_Ebcm_gsgs_cm90->SetLineColor(kBlue);
-   h_Ebcm_gsgs_cm90->SetLineWidth(2);
-   h_Ebcm_gsgs_cm90->SetMinimum(0.5);
-   h_Ebcm_gsgs_cm90->SetMaximum(50);
-   h_Ebcm_gsgs_cm90->GetXaxis()->SetRangeUser(0, 35);
-   h_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("E_{beam.cm} [MeV]");
-   h_Ebcm_gsgs_cm90->SetTitle(Form("Estimated E_{beam.cm} (12c12c, gsgs, 43<#theta_1<47 or 43<#theta_2<47)"));
-   gPad->SetLogy();
-   h_Ebcm_gsgs_cm90->Draw("HIST");
-   scale_gsgs_cm90->SetMinimum(5);
-   scale_gsgs_cm90->SetMaximum(50);
-   scale_gsgs_cm90->Draw("PL same");
-   gPad->Update();
-   // set second y-axis for cross section
-   Double_t xr = gPad->GetUxmax();
-   Double_t ymin = h_Ebcm_gsgs_cm90->GetMinimum();
-   Double_t ymax = h_Ebcm_gsgs_cm90->GetMaximum();
-   TGaxis *r_axis = new TGaxis(xr, ymin, xr, ymax, 5, 500, 510, "+LG");
-   r_axis->SetTitle("cross section [mb/sr]");
-   r_axis->SetLineColor(kBlack);
-   r_axis->SetLabelColor(kBlack);
-   r_axis->SetTitleColor(kBlack);
-   r_axis->Draw();
-   c50->Update();
-
-   TCanvas *c51 = new TCanvas("c51", "c51");
-   c51->cd();
-   sigma_Ebcm_gsgs_cm90->SetMarkerStyle(20);
-   sigma_Ebcm_gsgs_cm90->SetMarkerSize(1.2);
-   sigma_Ebcm_gsgs_cm90->SetMarkerColor(kBlue);
-   sigma_Ebcm_gsgs_cm90->SetLineColor(kBlue);
-   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("beam energy [MeV]");
-   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetTitle("rough cross section [mb/sr]");
-   sigma_Ebcm_gsgs_cm90->SetTitle("Beam energy vs Depth");
-   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetLimits(0, 35);
-   sigma_Ebcm_gsgs_cm90->Draw("APL");
-   emlin->SetMarkerColor(kBlack);
-   emlin->SetLineColor(kBlack);
-   emlin->SetMarkerSize(0.8);
-   emlin->SetMarkerStyle(20);
-   emlin->Draw("PL same");
-
-   wiela->SetMarkerColor(kViolet);
-   wiela->SetLineColor(kViolet);
-   wiela->SetMarkerSize(0.8);
-   wiela->SetMarkerStyle(20);
-   wiela->Draw("PL same");
-
-   reill->SetMarkerColor(kRed);
-   reill->SetLineColor(kRed);
-   reill->SetMarkerSize(0.8);
-   reill->SetMarkerStyle(20);
-   reill->Draw("PL same");
-   c51->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_nom.pdf"));
-
-   TCanvas *c52 = new TCanvas("c52", "c52");
-   c52->cd();
-   sigma_Ebcm_gsgs_cm90->SetMarkerStyle(20);
-   sigma_Ebcm_gsgs_cm90->SetMarkerSize(1.2);
-   sigma_Ebcm_gsgs_cm90->SetMarkerColor(kBlue);
-   sigma_Ebcm_gsgs_cm90->SetLineColor(kBlue);
-   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("beam energy [MeV]");
-   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetTitle("rough cross section [mb/sr]");
-   sigma_Ebcm_gsgs_cm90->SetTitle("Beam energy vs Depth");
-   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetLimits(0, 35);
-   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetRangeUser(5e-3, 3e+3);
-   sigma_Ebcm_gsgs_cm90->Draw("APL");
-   emlin->SetMarkerColor(kBlack);
-   emlin->SetLineColor(kBlack);
-   emlin->SetMarkerSize(0.8);
-   emlin->SetMarkerStyle(20);
-   emlin->Draw("PL same");
-
-   wiela->SetMarkerColor(kViolet);
-   wiela->SetLineColor(kViolet);
-   wiela->SetMarkerSize(0.8);
-   wiela->SetMarkerStyle(20);
-   wiela->Draw("PL same");
-
-   reill->SetMarkerColor(kRed);
-   reill->SetLineColor(kRed);
-   reill->SetMarkerSize(0.8);
-   reill->SetMarkerStyle(20);
-   reill->Draw("PL same");
-   gPad->SetLogy();
-   c52->Update();
-   c52->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_logy.pdf"));
-
-   TCanvas *c53 = new TCanvas("c53", "c53");
-   c53->cd();
-   h_Ebcm_DeltaE_gsgs_cm90->SetDirectory(0);
-   h_Ebcm_DeltaE_gsgs_cm90->Draw("colz");
-
-   TCanvas *c54 = new TCanvas("c54", "c54");
-   c54->cd();
    h_thetalab_thetalab_gsgs->SetDirectory(0);
    h_thetalab_thetalab_gsgs->GetXaxis()->SetTitle("track1_#theta_{LAB} [deg]");
    h_thetalab_thetalab_gsgs->GetYaxis()->SetTitle("track2_#theta_{LAB} [deg]");
@@ -2045,42 +2011,146 @@ void c12_12c12c_ana_76matm_vertcorre(){
    angle_gsgs_0->Draw("same");
    theta_gsgs->Draw("same");
 
-   TCanvas *c55 = new TCanvas("c55", "c55", 1000, 1000);
-   c55->Divide(2, 2);
-   c55->cd(1);
-   h_philab_philab_cutphi->SetDirectory(0);
-   h_philab_philab_cutphi->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
-   h_philab_philab_cutphi->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
-   h_philab_philab_cutphi->SetTitle(Form("Phi_LAB Phi_LAB (phi1-phi2-180 < %d )", (int)del_phi));
-   gPad->SetLogz();
-   h_philab_philab_cutphi->SetMinimum(1);
-   h_philab_philab_cutphi->Draw("colz");
-   c55->cd(2);
-   h_philab_philab_12c12c->SetDirectory(0);
-   h_philab_philab_12c12c->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
-   h_philab_philab_12c12c->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
-   h_philab_philab_12c12c->SetTitle(Form("Phi_LAB Phi_LAB (gsgs)"));
-   gPad->SetLogz();
-   h_philab_philab_12c12c->SetMinimum(1);
-   h_philab_philab_12c12c->Draw("colz");
-   c55->cd(3);
-   h_philab_philab_gsgs->SetDirectory(0);
-   h_philab_philab_gsgs->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
-   h_philab_philab_gsgs->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
-   h_philab_philab_gsgs->SetTitle(Form("Phi_LAB Phi_LAB (gsgs,  43<#theta_1<47 or 43<#theta_2<47)"));
-   gPad->SetLogz();
-   h_philab_philab_gsgs->SetMinimum(1);
-   h_philab_philab_gsgs->Draw("colz");
-   c55->cd(4);
-   h_philab_philab_gsgs_cm90->SetDirectory(0);
-   h_philab_philab_gsgs_cm90->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
-   h_philab_philab_gsgs_cm90->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
-   h_philab_philab_gsgs_cm90->SetTitle(Form("Phi_LAB Phi_LAB (gsgs,  43<#theta_1<47 or 43<#theta_2<47)"));
-   gPad->SetLogz();
-   h_philab_philab_gsgs_cm90->SetMinimum(1);
-   h_philab_philab_gsgs_cm90->Draw("colz");
+   TCanvas *c51 = new TCanvas("c51", "c51");
+   c51->cd();
+   h_Ebcm_gsgs_cm90->SetDirectory(0);
+   h_Ebcm_gsgs_cm90->SetLineColor(kBlue);
+   h_Ebcm_gsgs_cm90->SetLineWidth(2);
+   h_Ebcm_gsgs_cm90->SetMinimum(0.5);
+   h_Ebcm_gsgs_cm90->SetMaximum(1e+2);
+   h_Ebcm_gsgs_cm90->GetXaxis()->SetRangeUser(0, 35);
+   h_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("E_{beam.cm} [MeV]");
+   h_Ebcm_gsgs_cm90->SetTitle(Form("Estimated E_{beam.cm} (12c12c, gsgs, 43<#theta_1<47 or 43<#theta_2<47)"));
+   gPad->SetLogy();
+   h_Ebcm_gsgs_cm90->Draw("HIST");
+   scale_gsgs_cm90->SetMinimum(5);
+   scale_gsgs_cm90->SetMaximum(1e+2);
+   scale_gsgs_cm90->Draw("PL same");
+   gPad->Update();
+   // set second y-axis for cross section
+   Double_t xr2 = gPad->GetUxmax();
+   Double_t ymin2 = h_Ebcm_gsgs_cm90->GetMinimum();
+   Double_t ymax2 = h_Ebcm_gsgs_cm90->GetMaximum();
+   TGaxis *r_axis2 = new TGaxis(xr2, ymin2, xr2, ymax2, 5, 500, 510, "+LG");
+   r_axis2->SetTitle("cross section [mb/sr]");
+   r_axis2->SetLineColor(kBlack);
+   r_axis2->SetLabelColor(kBlack);
+   r_axis2->SetTitleColor(kBlack);
+   r_axis2->Draw();
+   c51->Update();
+
+   TCanvas *c52 = new TCanvas("c52", "c52");
+   c52->cd();
+   sigma_Ebcm_gsgs_cm90->SetMarkerStyle(20);
+   sigma_Ebcm_gsgs_cm90->SetMarkerSize(1.2);
+   sigma_Ebcm_gsgs_cm90->SetMarkerColor(kBlue);
+   sigma_Ebcm_gsgs_cm90->SetLineColor(kBlue);
+   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetTitle("rough cross section [mb/sr]");
+   sigma_Ebcm_gsgs_cm90->SetTitle("Reaction energy in c.m. vs cross section");
+   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetLimits(0, 35);
+   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetRangeUser(1e-2, 1e+2);
+   sigma_Ebcm_gsgs_cm90->Draw("APL");
+   /*
+   */
+   emlin_90->SetMarkerColor(kRed);
+   emlin_90->SetLineColor(kRed);
+   emlin_90->SetMarkerSize(0.8);
+   emlin_90->SetMarkerStyle(20);
+   emlin_90->Draw("PL same");
+
+   wiela_gsgs_90->SetMarkerColor(kViolet);
+   wiela_gsgs_90->SetLineColor(kViolet);
+   wiela_gsgs_90->SetMarkerSize(0.8);
+   wiela_gsgs_90->SetMarkerStyle(20);
+   wiela_gsgs_90->Draw("PL same");
+
+   reill_90->SetMarkerColor(kBlack);
+   reill_90->SetLineColor(kBlack);
+   //   reill_90->SetMarkerColor(kBlack);
+   //   reill_90->SetLineColor(kBlack);
+   reill_90->SetMarkerSize(0.8);
+   reill_90->SetMarkerStyle(20);
+   reill_90->Draw("PL same");
+
+   gPad->SetLogy();
+   TLegend *leg1 = new TLegend(0.68, 0.70, 0.90, 0.90);
+   leg1->SetTextFont(42);
+   leg1->SetTextSize(0.035);
+   leg1->SetFillStyle(0);
+   leg1->SetBorderSize(1);
+   leg1->AddEntry(sigma_Ebcm_gsgs_cm90, "This work", "PL");
+   //   leg1->AddEntry(emlin_90, "H.Emling et.al", "PL");
+   //   leg1->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
+   leg1->AddEntry(reill_90, "W.Reilly et.al", "PL");
+   leg1->Draw("same");
+   c52->Update();
+   c52->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_logy.pdf"));
+
+   TCanvas *c53 = new TCanvas("c53", "c53");
+   c53->cd();
+   sigma_Ebcm_gsgs_cm90_e->SetMarkerStyle(20);
+   sigma_Ebcm_gsgs_cm90_e->SetMarkerSize(1.2);
+   sigma_Ebcm_gsgs_cm90_e->SetMarkerColor(kBlue);
+   sigma_Ebcm_gsgs_cm90_e->SetLineColor(kBlue);
+   sigma_Ebcm_gsgs_cm90_e->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   sigma_Ebcm_gsgs_cm90_e->GetYaxis()->SetTitle("rough cross section [mb/sr]");
+   sigma_Ebcm_gsgs_cm90_e->SetTitle("Reaction energy in c.m. vs cross section with error");
+   sigma_Ebcm_gsgs_cm90_e->GetXaxis()->SetLimits(0, 35);
+   sigma_Ebcm_gsgs_cm90_e->GetYaxis()->SetRangeUser(1e-2, 1e+2);
+   sigma_Ebcm_gsgs_cm90_e->Draw("APL");
+
+   /*
+   emlin_90->SetMarkerColor(kRed);
+   emlin_90->SetLineColor(kRed);
+   emlin_90->SetMarkerSize(0.8);
+   emlin_90->SetMarkerStyle(20);
+   emlin_90->Draw("PL same");
+
+   wiela_gsgs_90->SetMarkerColor(kViolet);
+   wiela_gsgs_90->SetLineColor(kViolet);
+   wiela_gsgs_90->SetMarkerSize(0.8);
+   wiela_gsgs_90->SetMarkerStyle(20);
+   wiela_gsgs_90->Draw("PL same");
+   */
+
+   reill_90->SetMarkerColor(kBlack);
+   reill_90->SetLineColor(kBlack);
+   reill_90->SetMarkerSize(0.8);
+   reill_90->SetMarkerStyle(20);
+   reill_90->Draw("PL same");
+
+   gPad->SetLogy();
+   TLegend *leg2 = new TLegend(0.68, 0.70, 0.90, 0.90);
+   leg2->SetTextFont(42);
+   leg2->SetTextSize(0.035);
+   leg2->SetFillStyle(0);
+   leg2->SetBorderSize(1);
+   leg2->AddEntry(sigma_Ebcm_gsgs_cm90, "This work", "PL");
+   //   leg2->AddEntry(emlin_90, "H.Emling et.al", "PL");
+   //   leg2->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
+   leg2->AddEntry(reill_90, "W.Reilly et.al", "PL");
+   leg2->Draw("same");
+   c53->Update();
+   //   c53->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_error.pdf"));
 
 #endif
+
+   TCanvas *c90 = new TCanvas("c90", "c90");
+   c90->cd();
+   h_kineE_range_cut12c_ela->SetDirectory(0);
+   h_kineE_range_cut12c_ela->GetXaxis()->SetTitle("Range [mm]");
+   h_kineE_range_cut12c_ela->GetYaxis()->SetTitle("Ekine [MeV]");
+   h_kineE_range_cut12c_ela->SetTitle(Form("Range vs Ekine (12c12c)"));
+   h_kineE_range_cut12c_ela->Draw("colz");
+
+   TCanvas *c91 = new TCanvas("c91", "c91");
+   c91->cd();
+   h_kineE_range_gsgs->SetDirectory(0);
+   h_kineE_range_gsgs->GetXaxis()->SetTitle("Range [mm]");
+   h_kineE_range_gsgs->GetYaxis()->SetTitle("Ekine [MeV]");
+   h_kineE_range_gsgs->SetTitle(Form("Range vs Ekine (gsgs)"));
+   h_kineE_range_gsgs->Draw("colz");
 
    // Saving histograms in a .root file ...
    Results->cd();
@@ -2121,6 +2191,10 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_thetalab_thetalab_exex->Write();
 
    //  phi vs phi
+   h_philab_philab_cutphi->Write();
+   h_philab_philab_12c12c->Write();
+   h_philab_philab_gsgs->Write();
+   h_philab_philab_gsgs_cm90->Write();
 
    // vertex of tracks
    h_verz_cut12c_ela->Write();
@@ -2157,6 +2231,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_Ebcm_gsgs_cm70->Write();
    h_Ebcm_gsgs_cm80->Write();
    h_Ebcm_gsgs_cm90->Write();
+   h_Ebcm_gsgs_cm90_cs->Write();
    h_Ebcm_DeltaE_gsgs_cm90->Write();
 
    // Excitation energy
@@ -2222,9 +2297,11 @@ void c12_12c12c_ana_76matm_vertcorre(){
    f_Ebeam->Write("f_Ebeam_vertz");
    f_vertz->Write("f_vertz_Ebeam");
 
-   emlin->Write("cs_emlin_gsgs_theta_90_Ecm_10-38MeV");
-   wiela->Write("cs_wiela_gsgs_theta_90_Ecm_20-30MeV");
-   reill->Write("cs_reill_gsgs_theta_90_Ecm_13-38MeV");
+   sigma_Ebcm_gsgs_cm90->Write("cs_thiswork_gsgs_theta_90_Ecm_0-35MeV");
+   sigma_Ebcm_gsgs_cm90_e->Write("cs_thiswork_gsgs_theta_90_Ecm_0-35MeV_error");
+   emlin_90->Write("cs_emlin_gsgs_theta_90_Ecm_10-38MeV");
+   reill_90->Write("cs_reill_gsgs_theta_90_Ecm_13-38MeV");
+   wiela_gsgs_90->Write("cs_wiela_gsgs_theta_90_Ecm_20-30MeV");
    Results->Close();
 
    // cout of information
@@ -2399,6 +2476,14 @@ void draw_dep(TString cname, TString states, TString LineType, Int_t n_group, In
       else if (LineType == "center"){
          if (n_kine > 2 * i + 2){
             kine_i[2 * i + 1]->Draw("PL same");
+         }
+      }
+      else if (LineType == "edge"){
+         if (n_kine > 2 * i + 1){
+            kine_i[2 * i]->Draw("PL same");
+         }
+         if (n_kine > 2 * i + 3){
+            kine_i[2 * i + 2]->Draw("PL same");
          }
       }
       n_l ++;
@@ -2595,6 +2680,67 @@ TGraph* read_crosssection(TString crossFile){
       istringstream iss(line);
       if (iss >> E >> cs){
          data.emplace_back(E, cs);
+      }
+      else{
+      std::cerr << "failed to parse line: " << line << std::endl;
+      }
+   }
+#ifdef debug_mode
+      std::cout << "DEBUG ReadKinematics: Successfully read " << data.size() << " points" << std::endl;
+#endif
+   if (data.size() == 0){
+      std::cout << " Warning : No data read from kinematics file: " << crossFile << std::endl;
+   }
+   n_cs = data.size();
+   sort(data.begin(), data.end(),[](const auto &a, auto &b){return a.first > b.first;});
+#ifdef debug_mode
+   std::cout << "DEBUG ReadKinematics: check vector size of Ecm : " << n_cs << std::endl;
+#endif
+
+   plot.resize(2, vector<Double_t> (0));
+   for (Int_t i = 0; i < n_cs; i++){
+      plot.at(0).push_back(data[i].first);
+      plot.at(1).push_back(data[i].second);
+   }
+   if(n_cs != plot.at(0).size()){
+      std::cout << "something wrong about filling data in making TGraph of cross section!!!"<<std::endl;
+      std::cout << "  skipping drawing of cross section!!!"<<std::endl;
+   }
+   TGraph *gcs = new TGraph(n_cs, plot.at(0).data(), plot.at(1).data());
+   return gcs;
+}
+
+TGraph* read_crosssection_lab(TString crossFile){
+
+   Int_t n_cs = 0;
+   Double_t Elab, cs;
+   std::vector<std::vector<Double_t>> plot(0, std::vector<Double_t>(0,0));
+   std::vector<std::pair<Double_t, Double_t>> data;
+
+   #ifdef debug_mode
+   // Debug: Check if file exists and current working directory
+   std::cout << "DEBUG ReadKinematics: pwd = " << gSystem->pwd() << std::endl;
+   std::cout << "DEBUG ReadKinematics: Attempting to read: " << crossFile << std::endl;
+   if (gSystem->AccessPathName(crossFile.Data(), kFileExists)) {
+      std::cout << "DEBUG ReadKinematics: FILE NOT FOUND!" << std::endl;
+   } else {
+      std::cout << "DEBUG ReadKinematics: File found" << std::endl;
+   }
+#endif
+   std::ifstream *crossStr = new std::ifstream(crossFile.Data());
+
+   if (!crossStr -> is_open() || !crossStr -> good()){
+      std::cout << "Warning : No kinematics file found or cannot read: " << crossFile << std::endl;
+      return new TGraph();
+   }
+   string line;
+   while (getline(*crossStr, line)){
+      if(line.empty() || line[0] == '#'){
+         continue;
+      }
+      istringstream iss(line);
+      if (iss >> Elab >> cs){
+         data.emplace_back(Elab/2, cs);
       }
       else{
       std::cerr << "failed to parse line: " << line << std::endl;

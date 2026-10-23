@@ -1,4 +1,4 @@
-#define cal_Ebeam
+//#define cal_Ebeam
 #include <fstream>
 #include "TFile.h"
 #include "TObject.h"

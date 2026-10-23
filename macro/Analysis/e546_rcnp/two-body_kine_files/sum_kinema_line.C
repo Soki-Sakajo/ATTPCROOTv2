@@ -12,7 +12,8 @@ TGraph* ReadKinematics(TString kineFile, TString ReturnType);
 
 void sum_kinema_line(){
 
-   TFile * Results = new TFile("../data2/c12_12c12c/sum_kine_lines_E69.5.root","recreate");
+   TFile * Results = new TFile("./out_kinema_69.5/sum_kine_lines_E69.5.root","recreate");
+   //   TFile * Results = new TFile("../data2/c12_12c12c/sum_kine_lines_E69.5.root","recreate");
 
    // Kinematic lines.
    TGraph *kine_gsgs_0   = ReadKinematics("gsgs_69.5_verz_0",   "kine");

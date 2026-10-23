@@ -246,7 +246,7 @@ void c12_12c12c_ana_76matm_rough(){
    TF1 *sum_kine_beam = new TF1("sum_kine_beam", "x", 0, 70);
    TF1 *angle_xy = new TF1("angle_xy", "x", -200, 200);
 
-   TGraph *cross_gsgs_cm90 = read_crosssection("./sim_temp/c12c12_gsgs_theta_90_Ecm_mb_sr_10-38MeV.txt");
+   TGraph *cross_gsgs_cm90 = read_crosssection("./cross_section_files/c12c12_gsgs_theta_90_Ecm_mb_sr_13-38MeV.txt");
 
    std::vector<TGraph*> kine_gsgs_i = {
       kine_gsgs_0, kine_gsgs_50, kine_gsgs_100, kine_gsgs_150, kine_gsgs_200, kine_gsgs_250,
