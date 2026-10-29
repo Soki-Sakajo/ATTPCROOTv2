@@ -409,19 +409,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
    // ... .. using dEdx
 
    // ... kinematics 
-   TH2F *h_kineE_thetalab_carbon = new TH2F("h_kineE_thetalab_carbon", "h_kineE_thetalab_carbon;#theta_{LAB} [deg];roughKinE [MeV]", 180, 0, 180, 700, 0, 70);
-   TH2F *h_kineE_thetalab_gsgs = new TH2F("h_kineE_thetalab_gsgs", "h_kineE_thetalab_gsgs;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
-   TH2F *h_kineE_thetalab_gsex = new TH2F("h_kineE_thetalab_gsex", "h_kineE_thetalab_gsex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
-   TH2F *h_kineE_thetalab_exex = new TH2F("h_kineE_thetalab_exex", "h_kineE_thetalab_exex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
-
-   TH2F *h_kineE_range_cut12c_ela = new TH2F("h_kineE_range_cut12c_ela", "h_kineE_range_cut12c_ela;Range [mm];vertKinE [MeV]", 350, 0, 700, 65, 0, 65);
-   TH2F *h_kineE_range_gsgs = new TH2F("h_kineE_range_gsgs", "h_kineE_range_gsgs;Range [mm];vertKinE [MeV]", 350, 0, 700, 65, 0, 65);
-
-   TH2F *h_sumkine_kineE_gsgs = new TH2F("h_sumkine_kineE_gsgs", "h_sumkine_kineE_gsgs;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
-   TH2F *h_sumkine_kineE_ver_gsgs = new TH2F("h_sumkine_kineE_ver_gsgs", "h_sumkine_kineE_gsgs;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
-   TH2F *h_sumkine_kineE_gsgs_cm90 = new TH2F("h_sumkine_kineE_gsgs_cm90", "h_sumkine_kineE_gsgs_cm90;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
-   TH2F *h_sumkine_verz_cut12c_ela = new TH2F("h_sumkine_verz_cut12c_ela", "h_sumkine_verz_gsgs;vertex_z [mm];sum_kineE [MeV]", 121, -10, 1200, 160, 0, 80);
-   TH2F *h_sumkine_verz_gsgs = new TH2F("h_sumkine_verz_gsgs", "h_sumkine_verz_gsgs;vertex_z [mm];sum_kineE [MeV]", 121, -10, 1200, 160, 0, 80);
 
    // ... angle correlations
 
@@ -458,6 +445,21 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH2F *h_verxy_gsex = new TH2F("h_verxy_gsex", "h_verxy_gsex", 50, -50, 50, 50, -50, 50);
    TH2F *h_verxy_exex = new TH2F("h_verxy_exex", "h_verxy_exex", 50, -50, 50, 50, -50, 50);
 
+   //kinetic energy
+   TH2F *h_kineE_thetalab_carbon = new TH2F("h_kineE_thetalab_carbon", "h_kineE_thetalab_carbon;#theta_{LAB} [deg];roughKinE [MeV]", 180, 0, 180, 700, 0, 70);
+   TH2F *h_kineE_thetalab_gsgs = new TH2F("h_kineE_thetalab_gsgs", "h_kineE_thetalab_gsgs;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
+   TH2F *h_kineE_thetalab_gsex = new TH2F("h_kineE_thetalab_gsex", "h_kineE_thetalab_gsex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
+   TH2F *h_kineE_thetalab_exex = new TH2F("h_kineE_thetalab_exex", "h_kineE_thetalab_exex;#theta_{LAB} [deg];roughKinE [MeV]", 100, 0, 100, 70, 0, 70);
+
+   TH2F *h_kineE_range_cut12c_ela = new TH2F("h_kineE_range_cut12c_ela", "h_kineE_range_cut12c_ela;Range [mm];vertKinE [MeV]", 350, 0, 700, 65, 0, 65);
+   TH2F *h_kineE_range_gsgs = new TH2F("h_kineE_range_gsgs", "h_kineE_range_gsgs;Range [mm];vertKinE [MeV]", 350, 0, 700, 65, 0, 65);
+
+   TH2F *h_sumkine_kineE_gsgs = new TH2F("h_sumkine_kineE_gsgs", "h_sumkine_kineE_gsgs;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
+   TH2F *h_sumkine_kineE_ver_gsgs = new TH2F("h_sumkine_kineE_ver_gsgs", "h_sumkine_kineE_gsgs;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
+   TH2F *h_sumkine_kineE_gsgs_cm90 = new TH2F("h_sumkine_kineE_gsgs_cm90", "h_sumkine_kineE_gsgs_cm90;E_{kine} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
+   TH2F *h_sumkine_verz_cut12c_ela = new TH2F("h_sumkine_verz_cut12c_ela", "h_sumkine_verz_gsgs;vertex_z [mm];sum_kineE [MeV]", 121, -10, 1200, 160, 0, 80);
+   TH2F *h_sumkine_verz_gsgs = new TH2F("h_sumkine_verz_gsgs", "h_sumkine_verz_gsgs;vertex_z [mm];sum_kineE [MeV]", 121, -10, 1200, 160, 0, 80);
+
    // ... Beam energy estimation
    TH1D *h_Ebeam_gsgs = new TH1D("h_Ebeam_gsgs", "h_Ebeam_gsgs;E_{beam} [MeV]", 70, 0, 70);
    TH1D *h_Ebeam_gsgs_cm50 = new TH1D("h_Ebeam_gsgs_cm50", "h_Ebeam_gsgs_cm50;E_{beam} [MeV]", 70, 0, 70);
@@ -465,6 +467,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH1D *h_Ebeam_gsgs_cm70 = new TH1D("h_Ebeam_gsgs_cm70", "h_Ebeam_gsgs_cm70;E_{beam} [MeV]", 70, 0, 70);
    TH1D *h_Ebeam_gsgs_cm80 = new TH1D("h_Ebeam_gsgs_cm80", "h_Ebeam_gsgs_cm80;E_{beam} [MeV]", 70, 0, 70);
    TH1D *h_Ebeam_gsgs_cm90 = new TH1D("h_Ebeam_gsgs_cm90", "h_Ebeam_gsgs_cm90;E_{beam} [MeV]", 70, 0, 70);
+
+   TH2F *h_ver_Ebeam_gsgs = new TH2F("h_ver_Ebeam_gsgs", "h_ver_Ebeam_gsgs;vertex z [mm];E_{re} [MeV]", 121, -10, 1200, 160, 0, 80);
 
    TH2F *h_sumkine_ver_Ebeam_cut12c_ela = new TH2F("h_sumkine_ver_Ebeam_cut12c_ela", "h_sumkine_Ebeam_gsgs;E_{beam} [MeV];sum_kineE [MeV]", 425, 0, 85, 425, 0, 85);
    TH2F *h_sumkine_Ebeam_gsgs = new TH2F("h_sumkine_Ebeam_gsgs", "h_sumkine_Ebeam_gsgs;E_{beam} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
@@ -1025,6 +1029,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_kineE_thetalab_gsgs -> Fill(track_theta[1], vertex_KinE[1]);
                         h_kineE_range_gsgs->Fill(vertex_range[0], vertex_KinE[0]);
                         h_kineE_range_gsgs->Fill(vertex_range[1], vertex_KinE[1]);
+                        h_ver_Ebeam_gsgs->Fill(vtz, Ebeam);
                         if(!kine_comp_b){
                            h_sumkine_verz_gsgs->Fill(vtz, SumkineE);
                            h_sumkine_Ebeam_gsgs->Fill(Ebeam, SumkineE);
@@ -1416,6 +1421,21 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_verz_exex->Draw();
    //   c5->SaveAs("can_output/check_vd_76matm_c5_vertex_states.pdf");
 
+   TCanvas *c6 = new TCanvas("c6", "c6");
+   c6->Divide(2, 1);
+   c6->cd(1);
+   h_kineE_range_cut12c_ela->SetDirectory(0);
+   h_kineE_range_cut12c_ela->GetXaxis()->SetTitle("Range [mm]");
+   h_kineE_range_cut12c_ela->GetYaxis()->SetTitle("Ekine [MeV]");
+   h_kineE_range_cut12c_ela->SetTitle(Form("Range vs Ekine (12c12c)"));
+   h_kineE_range_cut12c_ela->Draw("colz");
+   c6->cd(2);
+   h_kineE_range_gsgs->SetDirectory(0);
+   h_kineE_range_gsgs->GetXaxis()->SetTitle("Range [mm]");
+   h_kineE_range_gsgs->GetYaxis()->SetTitle("Ekine [MeV]");
+   h_kineE_range_gsgs->SetTitle(Form("Range vs Ekine (gsgs)"));
+   h_kineE_range_gsgs->Draw("colz");
+
 #endif
 
 #ifdef kine_comp
@@ -1525,9 +1545,18 @@ void c12_12c12c_ana_76matm_vertcorre(){
    kine_exex_cut->Draw("same");
    */
 
-   TCanvas *c21 = new TCanvas("c21", "c21", 1000, 1000);
-   c21->Divide(2,2);
-   c21->cd(1);
+   TCanvas *c21 = new TCanvas("c21", "c21");
+   c21->cd();
+   h_ver_Ebeam_gsgs->SetDirectory(0);
+   h_ver_Ebeam_gsgs->GetXaxis()->SetTitle("vertex z [mm]");
+   h_ver_Ebeam_gsgs->GetYaxis()->SetTitle("E_{re} [MeV]");
+   h_ver_Ebeam_gsgs->SetTitle(Form("vertex z vs E_{re} (gsgs)"));
+   h_ver_Ebeam_gsgs->GetXaxis()->SetRangeUser(0, 750);
+   h_ver_Ebeam_gsgs->Draw("colz");
+
+   TCanvas *c22 = new TCanvas("c22", "c22", 1000, 1000);
+   c22->Divide(2,2);
+   c22->cd(1);
    h_thetalab_thetalab_cut12c_ela->SetDirectory(0);
    h_thetalab_thetalab_cut12c_ela->GetXaxis()->SetTitle("track1_#theta_{LAB} [deg]");
    h_thetalab_thetalab_cut12c_ela->GetYaxis()->SetTitle("track2_#theta_{LAB} [deg]");
@@ -1541,7 +1570,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    theta_gsgs->Draw("same");
    theta_gsex->Draw("same");
    theta_exex->Draw("same");
-   c21->cd(2);
+   c22->cd(2);
    h_thetalab_thetalab_gsgs->SetDirectory(0);
    h_thetalab_thetalab_gsgs->GetXaxis()->SetTitle("track1_#theta_{LAB} [deg]");
    h_thetalab_thetalab_gsgs->GetYaxis()->SetTitle("track2_#theta_{LAB} [deg]");
@@ -1555,7 +1584,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    theta_gsgs->Draw("same");
    theta_gsex->Draw("same");
    theta_exex->Draw("same");
-   c21->cd(3);
+   c22->cd(3);
    h_thetalab_thetalab_gsex->SetDirectory(0);
    h_thetalab_thetalab_gsex->GetXaxis()->SetTitle("track1_#theta_{LAB} [deg]");
    h_thetalab_thetalab_gsex->GetYaxis()->SetTitle("track2_#theta_{LAB} [deg]");
@@ -1569,7 +1598,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    theta_gsgs->Draw("same");
    theta_gsex->Draw("same");
    theta_exex->Draw("same");
-   c21->cd(4);
+   c22->cd(4);
    h_thetalab_thetalab_exex->SetDirectory(0);
    h_thetalab_thetalab_exex->GetXaxis()->SetTitle("track1_#theta_{LAB} [deg]");
    h_thetalab_thetalab_exex->GetYaxis()->SetTitle("track2_#theta_{LAB} [deg]");
@@ -1584,9 +1613,9 @@ void c12_12c12c_ana_76matm_vertcorre(){
    theta_gsex->Draw("same");
    theta_exex->Draw("same");
 
-   TCanvas *c22 = new TCanvas("c22", "c22", 1000, 1000);
-   c22->Divide(2,2);
-   c22->cd(1);
+   TCanvas *c23 = new TCanvas("c23", "c23", 1000, 1000);
+   c23->Divide(2,2);
+   c23->cd(1);
    h_dE_12c->SetDirectory(0);
    h_dE_12c->GetXaxis()->SetTitle("#DeltaE [MeV]");
    h_dE_12c->GetYaxis()->SetTitle("count");
@@ -1594,7 +1623,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   gPad->SetLogz();
    //   h_dE_12c->SetMinimum(1);
    h_dE_12c->Draw();
-   c22->cd(2);
+   c23->cd(2);
    h_dE_gsgs->SetDirectory(0);
    h_dE_gsgs->GetXaxis()->SetTitle("#DeltaE [MeV]");
    h_dE_gsgs->GetYaxis()->SetTitle("count");
@@ -1602,7 +1631,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   gPad->SetLogz();
    //   h_dE_gsgs->SetMinimum(1);
    h_dE_gsgs->Draw();
-   c22->cd(3);
+   c23->cd(3);
    h_dE_gsex->SetDirectory(0);
    h_dE_gsex->GetXaxis()->SetTitle("#DeltaE [MeV]");
    h_dE_gsex->GetYaxis()->SetTitle("count");
@@ -1610,7 +1639,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   gPad->SetLogz();
    //   h_dE_gsex->SetMinimum(1);
    h_dE_gsex->Draw();
-   c22->cd(4);
+   c23->cd(4);
    h_dE_exex->SetDirectory(0);
    h_dE_exex->GetXaxis()->SetTitle("#DeltaE [MeV]");
    h_dE_exex->GetYaxis()->SetTitle("count");
@@ -2135,22 +2164,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   c53->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_error.pdf"));
 
 #endif
-
-   TCanvas *c90 = new TCanvas("c90", "c90");
-   c90->cd();
-   h_kineE_range_cut12c_ela->SetDirectory(0);
-   h_kineE_range_cut12c_ela->GetXaxis()->SetTitle("Range [mm]");
-   h_kineE_range_cut12c_ela->GetYaxis()->SetTitle("Ekine [MeV]");
-   h_kineE_range_cut12c_ela->SetTitle(Form("Range vs Ekine (12c12c)"));
-   h_kineE_range_cut12c_ela->Draw("colz");
-
-   TCanvas *c91 = new TCanvas("c91", "c91");
-   c91->cd();
-   h_kineE_range_gsgs->SetDirectory(0);
-   h_kineE_range_gsgs->GetXaxis()->SetTitle("Range [mm]");
-   h_kineE_range_gsgs->GetYaxis()->SetTitle("Ekine [MeV]");
-   h_kineE_range_gsgs->SetTitle(Form("Range vs Ekine (gsgs)"));
-   h_kineE_range_gsgs->Draw("colz");
 
    // Saving histograms in a .root file ...
    Results->cd();
