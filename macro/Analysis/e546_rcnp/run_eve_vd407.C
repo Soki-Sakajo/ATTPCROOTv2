@@ -9,9 +9,11 @@
 
 void run_eve_vd407(int runNum = 52){
 
-   TString InputDataFile = TString::Format("./vd_check_data/vd4.07_files/run_%04d.root", runNum);
+   //   TString InputDataFile = TString::Format("./vd_check_data/vd4.07_files/run_%04d.root", runNum);
    //   TString InputDataFile = TString::Format("./vd_check_data/for_raw_eve_ana/run_%04d.root", runNum);
-   TString OutputDataFile = TString::Format("./vd_data/display/run_%04d_display.root", runNum);
+   TString InputDataFile = TString::Format("./decode_data/run_%04d.root", runNum);
+   //   TString OutputDataFile = TString::Format("./vd_data/display/run_%04d_display.root", runNum);
+   TString OutputDataFile = TString::Format("./data2/display/run_%04d_display.root", runNum);
    std::cout << "Opening: " << InputDataFile << std::endl;
 
    TString dir = getenv("VMCWORKDIR");

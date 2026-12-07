@@ -34,7 +34,7 @@ void comp_kineE_beam_cross(){
 
    // Kinematic lines.
    TGraph *kine_gsex_60_7 = (TGraph*) file->Get("kine_12c_gsex");
-   TGraph *kine_exex_60_7 = ReadKinematics("./two-body_kine_files/kine_12c12c_exex_4.44_60.7.txt");
+   TGraph *kine_exex_60_7 = ReadKinematics("./two-body_kine_files/out_kinema_69.5/kine_12c12c_exex_58.6_verz_200.txt");
 
    TGraph *kine_gsgs_0   = (TGraph*) file->Get("kine_12c_gsgs_E60_7_z0");
    TGraph *kine_gsgs_50  = (TGraph*) file->Get("kine_12c_gsgs_E57_9_z50");
@@ -52,7 +52,7 @@ void comp_kineE_beam_cross(){
    TGraph *angle_gsex_60_7 = (TGraph*) file->Get("angle_12c_gsex");
    TGraph *angle_exex_60_7 = (TGraph*) file->Get("angle_12c_exex");
 
-   TGraph *cross_gsgs_cm90 = read_crosssection("./sim_temp/c12c12_gsgs_theta_90_Ecm_mb_sr_10-38MeV.txt");
+   TGraph *cross_gsgs_cm90 = read_crosssection("./cross_section_files/c12c12_gsgs_theta_90_Ecm_mb_sr_13-38MeV.txt");
 
    Ebeam_para = cal_Ebeam_para();
 

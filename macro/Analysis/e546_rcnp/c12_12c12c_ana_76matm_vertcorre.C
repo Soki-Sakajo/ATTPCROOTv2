@@ -55,8 +55,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
    std::vector runNums = {
       28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,47,50,
       51,52,53,54,55,56,57,58,62,63,64,66,67,68,69,70,71,75,76,77,
-      78,79,80,81,82,83,84,85,86,87,88,90,91,92,95,107,108,109,110,
-      111,112
+      78,79,80,81,82,83,84,85,86,87,88,90,91,92,95,107,108,109,110,111,
+      112
    };
    /*
    */
@@ -598,10 +598,12 @@ void c12_12c12c_ana_76matm_vertcorre(){
 #endif
 
    std::cout << std::endl;
+   std::cout << "Reading directory of unpacked files: decode_data " << std::endl << std::endl;
    for (int runNum: runNums) {
       // Open the digitalization file and get the TTree.
       //      TString unpackFileName = TString::Format("./vd_check_data/run_%04d.root", runNum);
-      TString unpackFileName = TString::Format("./vd_check_data/vd%.2f_files/run_%04d.root", vd_val, runNum);
+      //      TString unpackFileName = TString::Format("./vd_check_data/vd%.2f_files/run_%04d.root", vd_val, runNum);
+      TString unpackFileName = TString::Format("./decode_data/run_%04d.root", runNum);
       TFile *unpackFile = new TFile(unpackFileName, "READ");
       TTree *unpackTree = (TTree *)unpackFile->Get("cbmsim");
       int nUnpackEvents = unpackTree->GetEntries();
@@ -1422,7 +1424,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   c5->SaveAs("can_output/check_vd_76matm_c5_vertex_states.pdf");
 
    TCanvas *c6 = new TCanvas("c6", "c6");
-   c6->Divide(2, 1);
+   c6->Divide(2,1);
    c6->cd(1);
    h_kineE_range_cut12c_ela->SetDirectory(0);
    h_kineE_range_cut12c_ela->GetXaxis()->SetTitle("Range [mm]");
@@ -1652,7 +1654,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
 
 #ifdef gsgs_check
    TCanvas *c30 = new TCanvas("c30", "c30", 1600, 1000);
-   c30->Divide(6, 3);
+   c30->Divide(6,3);
    c30->cd(1);
    h_thetalab_thetalab_gsgs->SetDirectory(0);
    h_thetalab_thetalab_gsgs->GetXaxis()->SetTitle("track1_#theta_{LAB} [deg]");
@@ -1789,7 +1791,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_Ebeam_gsgs_cm90->Draw();
 
    TCanvas *c31 = new TCanvas("c31", "c31", 1600, 600);
-   c31->Divide(6, 2);
+   c31->Divide(6,2);
    c31->cd(1);
    h_thetalab_thetalab_gsgs->SetDirectory(0);
    h_thetalab_thetalab_gsgs->GetXaxis()->SetTitle("track1_#theta_{LAB} [deg]");
@@ -1973,7 +1975,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    sum_kine_beam->Draw("same");
 
    TCanvas *c34 = new TCanvas("c34", "c34", 1000, 1000);
-   c34->Divide(2, 2);
+   c34->Divide(2,2);
    c34->cd(1);
    h_philab_philab_cutphi->SetDirectory(0);
    h_philab_philab_cutphi->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
