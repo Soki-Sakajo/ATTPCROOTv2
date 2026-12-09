@@ -6,10 +6,14 @@
 //#define gsgs_check
 //#define vertex_depth
 #define rough_cross
-//#include <cmath>
+
+#include <cmath>
+#include <utility>
+#include <stdexcept>
 #include <string>
 #include <sstream>
 #include <fstream>
+#include <vector>
 #include "TMath.h"
 #include "TFile.h"
 #include "TString.h"
@@ -33,6 +37,7 @@ Double_t est_vertz(std::vector<Double_t> &vertz_para, Double_t Ebeam);
 Double_t cal_rho(Double_t Pmatm); //particle number density; Y = sigm * Ib * rho * dz
 TGraph* read_crosssection(TString crossFile);
 TGraph* read_crosssection_lab(TString crossFile);
+TH2F* Rebin2DCentering(TH2F *h, Double_t dx, Double_t dy, const char *name, Double_t x_cen, Double_t y_cen);
 
 void c12_12c12c_ana_76matm_vertcorre(){
    //copy from kine.C 2026/05/06 12:20
@@ -48,9 +53,10 @@ void c12_12c12c_ana_76matm_vertcorre(){
    Double_t vd_val = 4.07;
 
    // files.
-   //   std::vector runNums = {52};
+   std::vector runNums = {52};
    //   std::vector runNums = {50,51,52,53,54,55,56,57,58};
 
+   /*
    // evt file run
    std::vector runNums = {
       28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,47,50,
@@ -58,7 +64,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
       78,79,80,81,82,83,84,85,86,87,88,90,91,92,95,107,108,109,110,111,
       112
    };
-   /*
    */
 
    /*
@@ -85,11 +90,20 @@ void c12_12c12c_ana_76matm_vertcorre(){
    const Double_t acc = 1.8545e9; //clock live time
    const Double_t icc = 1.2869e9; //IC req
    const Double_t n_b = icc * acc / req;
-   //  Set histogram
+   //  Set for histogram
    const Int_t Emax = 40; // CAUTION! This is C.M.!! 
    const Int_t Ebin = 40;
    const Int_t hEbin = Ebin * 10;
+   const Double_t dE = (double)(Emax) / Ebin;
    std::vector<std::vector<Double_t>> sig_E(3, std::vector<Double_t>(0));
+
+   //  Set energy and angle 2D plot
+   const Double_t w_E = 0.01;
+   const Double_t w_theta = 0.1;
+   const Int_t nE = std::lround(Emax/w_E);
+   const Int_t nTheta = std::lround(180/w_theta);
+   const Double_t re_dE = dE; // for Rebin of x
+   const Double_t re_dtheta = 3; // for Rebin of y
 
    bool kine_comp_b = false;
    Int_t run_start = runNums.front();
@@ -400,9 +414,9 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH1D *h_rmax_12c = new TH1D("h_rmax_12c", "h_rmax_12c;Rmax [mm]", 75, 0, 300);
    //   TH1D *h_sum_theta_cut12c_ela = new TH1D("h_sum_theta_cut12c_ela", "h_sum_theta_cut12c_ela;theta", 100, 40, 140);
    TH1D *h_sum_theta_cut12c_ela = new TH1D("h_sum_theta_cut12c_ela", "h_sum_theta_cut12c_ela;theta", 200, 40, 140);
-   TH1D *h_sum_theta_gsgs = new TH1D("h_sum_theta_gsgs", "h_sum_theta_gsgs;theta", 60, 70, 100);
-   TH1D *h_sum_theta_gsex = new TH1D("h_sum_theta_gsex", "h_sum_theta_gsex;theta", 60, 70, 100);
-   TH1D *h_sum_theta_exex = new TH1D("h_sum_theta_exex", "h_sum_theta_exex;theta", 60, 70, 100);
+   TH1D *h_sum_theta_gsgs = new TH1D("h_sum_theta_gsgs", "h_sum_theta_gsgs;theta", 80, 70, 110);
+   TH1D *h_sum_theta_gsex = new TH1D("h_sum_theta_gsex", "h_sum_theta_gsex;theta", 80, 70, 110);
+   TH1D *h_sum_theta_exex = new TH1D("h_sum_theta_exex", "h_sum_theta_exex;theta", 80, 70, 110);
 
    // ... ATTPC PID
    
@@ -475,6 +489,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH2F *h_sumkine_Ebeam_gsgs_cm90 = new TH2F("h_sumkine_Ebeam_gsgs_cm90", "h_sumkine_Ebeam_gsgs_cm90;E_{beam} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
    TH2F *h_sumkine_ver_Ebeam_gsgs = new TH2F("h_sumkine_ver_Ebeam_gsgs", "h_sumkine_ver_Ebeam_gsgs;E_{beam} [MeV];sum_kineE [MeV]", 160, 0, 80, 160, 0, 80);
 
+   // ... reaction energy
    TH1D *h_Ebcm_gsgs = new TH1D("h_Ebcm_gsgs", "h_Ebcm_gsgs;E_{bc} [MeV]", 80, 0, 40);
    TH1D *h_Ebcm_gsgs_cm50 = new TH1D("h_Ebcm_gsgs_cm50", "h_Ebcm_gsgs_cm50;E_{bc} [MeV]", 80, 0, 40);
    TH1D *h_Ebcm_gsgs_cm60 = new TH1D("h_Ebcm_gsgs_cm60", "h_Ebcm_gsgs_cm60;E_{bc} [MeV]", 80, 0, 40);
@@ -484,6 +499,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
 
    TH1D *h_Ebcm_gsgs_cm90_cs = new TH1D("h_Ebcm_gsgs_cm90_cs", "h_Ebcm_gsgs_cm90;E_{bc} [MeV]", hEbin * 10, 0, Emax);
    TH2F *h_Ebcm_DeltaE_gsgs_cm90 = new TH2F("h_Ebcm_DeltaE_gsgs_cm90", "h_Ebcm_DeltaE_gsgs_cm90;E_{beam.cm} [MeV];#DeltaE [MeV]", 80, 0, 40, 200, -5, 15);
+
+   TH2F *h_Ebcm_theta_gsgs = new TH2F("h_Ebcm_theta_gsgs", "h_Ebcm_theta_gsgs;E_{beam.cm} [MeV];#theta [deg]", nE, 0, Emax, nTheta, 0, 180);
 
    // ... Excitation energy 
    TH1F *h_dE_12c = new TH1F("h_dE_12c", "h_dE_12c;Ex [MeV]", 200, -5, 15);
@@ -598,7 +615,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
 #endif
 
    std::cout << std::endl;
-   std::cout << "Reading directory of unpacked files: decode_data " << std::endl << std::endl;
+   std::cout << "Directory of unpacked files: decode_data " << std::endl;
    for (int runNum: runNums) {
       // Open the digitalization file and get the TTree.
       //      TString unpackFileName = TString::Format("./vd_check_data/run_%04d.root", runNum);
@@ -1010,7 +1027,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
                   //                  if (kine_gsgs_cut->IsInside(Ebeam, SumkineE)){
                   //                  if (DeltaE > -4.0 && DeltaE <= 2.25){
                   if (DeltaE > -2.0 && DeltaE <= 2.25){
-                     h_sum_theta_gsgs -> Fill(sum_theta);
                      // Using new kinematics energy by calculation of new range from vertex to last point of track
                      //                     h_kineE_thetalab_gsgs -> Fill(track_theta[0], vertex_KinE[0]);
                      //                     h_kineE_thetalab_gsgs -> Fill(track_theta[1], vertex_KinE[1]);
@@ -1020,6 +1036,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_sumkine_kineE_gsgs->Fill(SumkineE, vertex_KinE[1]);
                      }
                      if(tracks_vertex){
+                        h_sum_theta_gsgs -> Fill(sum_theta);
                         h_verz_gsgs->Fill(vtz);
                         h_verxy_gsgs->Fill(vtx, vty);
                         h_Ebeam_gsgs->Fill(Ebeam);
@@ -1032,6 +1049,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_kineE_range_gsgs->Fill(vertex_range[0], vertex_KinE[0]);
                         h_kineE_range_gsgs->Fill(vertex_range[1], vertex_KinE[1]);
                         h_ver_Ebeam_gsgs->Fill(vtz, Ebeam);
+                        h_Ebcm_theta_gsgs->Fill(Ebeam_cm, track_theta[0]*2);
                         if(!kine_comp_b){
                            h_sumkine_verz_gsgs->Fill(vtz, SumkineE);
                            h_sumkine_Ebeam_gsgs->Fill(Ebeam, SumkineE);
@@ -1156,57 +1174,14 @@ void c12_12c12c_ana_76matm_vertcorre(){
       nruns ++;
    }
 
-   std::cout << "Finished read data. Starting drawing histograms." << std::string(30, ' ') << std::endl;
-   // Draw histograms in TCanvas.
-   //  Reset canvas c0
-   if (gROOT->FindObject("c0")){
-      delete gROOT->FindObject("c0");
-   }
-   //  Reset canvas c1
-   if (gROOT->FindObject("c1")){
-      delete gROOT->FindObject("c1");
-   }
-   //  set color
-   kine_exex_0  -> SetLineColor(kRed);
-   angle_gsgs_0 -> SetLineColor(kRed);
-   angle_gsgs_0 -> SetLineWidth(1);
-   angle_exex_0 -> SetLineColor(kRed);
-
-   f_Ebeam->SetMinimum(0);
-   f_Ebeam->SetLineWidth(2);
-   f_Ebeam->SetLineColor(kRed);
-   sum_kine_beam->SetLineWidth(2);
-   sum_kine_beam->SetLineColor(kRed);
-   angle_xy->SetLineWidth(1);
-   angle_xy->SetLineColor(kRed);
-
-   // scale hist of cross section
-
-   TGraph *scale_gsgs_cm90 = (TGraph*) reill_90 -> Clone("scale_gsgs_cm90");
-   // scale factor for cross section
-   //   Double_t scale = 1e-1;
-   //   Double_t scale = h_Ebcm_gsgs_cm90 -> GetMinimum(0.0) / TMath::MinElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY());
-   Double_t scale = 1;
-   Double_t gmin_ori = TMath::MinElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY()) * scale;
-   Double_t gmax_ori = TMath::MaxElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY()) * scale;
-   for (Int_t i = 0; i < scale_gsgs_cm90 -> GetN(); i++){
-      Double_t x, y;
-      scale_gsgs_cm90 -> GetPoint(i, x, y);
-      scale_gsgs_cm90 -> SetPoint(i, x, y * scale);
-   }
-   scale_gsgs_cm90 -> SetMarkerColor(kBlack);
-   scale_gsgs_cm90 -> SetMarkerStyle(20);
-   scale_gsgs_cm90 -> SetMarkerSize(0.8);
-   //   scale_gsgs_cm90 -> SetMinimum(gmin_ori);
-   //   scale_gsgs_cm90 -> SetMaximum(gmax_ori);
-
 #ifdef rough_cross
-   std::cout << "Starting cross-section calculation." << std::endl;
+   TH2F *h_Ebcm_theta_gsgs_rebin = Rebin2DCentering(h_Ebcm_theta_gsgs, re_dE, re_dtheta, "h_Ebcm_theta_gsgs_rebin", 20, 90);
+
+   std::cout << "Starting cross-section calculation." << std::string(10, ' ') << "\r" << std::flush;
    const Double_t theta_min = 43.0 * 2 * TMath::DegToRad();
    const Double_t theta_max = 47.0 * 2 * TMath::DegToRad();
    const Double_t domega = 2 * TMath::Pi() * (std::cos(theta_min) - std::cos(theta_max));
-   Double_t dE = (double)(Emax) / Ebin;
-   std::cout << std::setprecision(4) << "debug: for cross rho = " << rho << " /(mb*mm), dE = " << dE << " MeV" << std::endl;
+   //   std::cout << std::setprecision(4) << "debug: for cross rho = " << rho << " /(mb*mm), dE = " << dE << " MeV" << std::endl;
    for (Int_t i = 0; i < Ebin; i++){
       //      Int_t nbin = Ebin - i +1;
       Double_t Y = 0;
@@ -1256,6 +1231,49 @@ void c12_12c12c_ana_76matm_vertcorre(){
    */
 
 #endif
+
+   std::cout << "Finished read data. Starting drawing histograms." << std::string(30, ' ') << std::endl;
+   // Draw histograms in TCanvas.
+   //  Reset canvas c0
+   if (gROOT->FindObject("c0")){
+      delete gROOT->FindObject("c0");
+   }
+   //  Reset canvas c1
+   if (gROOT->FindObject("c1")){
+      delete gROOT->FindObject("c1");
+   }
+   //  set color
+   kine_exex_0  -> SetLineColor(kRed);
+   angle_gsgs_0 -> SetLineColor(kRed);
+   angle_gsgs_0 -> SetLineWidth(1);
+   angle_exex_0 -> SetLineColor(kRed);
+
+   f_Ebeam->SetMinimum(0);
+   f_Ebeam->SetLineWidth(2);
+   f_Ebeam->SetLineColor(kRed);
+   sum_kine_beam->SetLineWidth(2);
+   sum_kine_beam->SetLineColor(kRed);
+   angle_xy->SetLineWidth(1);
+   angle_xy->SetLineColor(kRed);
+
+   // scale hist of cross section
+   TGraph *scale_gsgs_cm90 = (TGraph*) reill_90 -> Clone("scale_gsgs_cm90");
+   // scale factor for cross section
+   //   Double_t scale = 1e-1;
+   //   Double_t scale = h_Ebcm_gsgs_cm90 -> GetMinimum(0.0) / TMath::MinElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY());
+   Double_t scale = 1;
+   Double_t gmin_ori = TMath::MinElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY()) * scale;
+   Double_t gmax_ori = TMath::MaxElement(scale_gsgs_cm90->GetN(), scale_gsgs_cm90->GetY()) * scale;
+   for (Int_t i = 0; i < scale_gsgs_cm90 -> GetN(); i++){
+      Double_t x, y;
+      scale_gsgs_cm90 -> GetPoint(i, x, y);
+      scale_gsgs_cm90 -> SetPoint(i, x, y * scale);
+   }
+   scale_gsgs_cm90 -> SetMarkerColor(kBlack);
+   scale_gsgs_cm90 -> SetMarkerStyle(20);
+   scale_gsgs_cm90 -> SetMarkerSize(0.8);
+   //   scale_gsgs_cm90 -> SetMinimum(gmin_ori);
+   //   scale_gsgs_cm90 -> SetMaximum(gmax_ori);
 
    TGraph *sigma_Ebcm_gsgs_cm90 = new TGraph(sig_E.at(0).size(), sig_E.at(0).data(), sig_E.at(1).data());
    TGraphErrors *sigma_Ebcm_gsgs_cm90_e = new TGraphErrors(sig_E.at(0).size(), sig_E.at(0).data(), sig_E.at(1).data(), 0, sig_E.at(2).data());
@@ -2165,6 +2183,34 @@ void c12_12c12c_ana_76matm_vertcorre(){
    c53->Update();
    //   c53->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_error.pdf"));
 
+   TCanvas *c54 = new TCanvas("c54", "c54");
+   c54->cd();
+   h_sum_theta_gsgs->SetDirectory(0);
+   h_sum_theta_gsgs->GetXaxis()->SetTitle("Sum of angles of tracks [deg] cut 12c gsgs");
+   //   h_sum_theta_gsgs->GetXaxis()->SetRangeUser(85, 100);
+   h_sum_theta_gsgs->Draw();
+
+   // need to delete
+   TCanvas *ct = new TCanvas("c_test", "c_test");
+   ct->cd();
+   h_Ebcm_theta_gsgs->SetDirectory(0);
+   h_Ebcm_theta_gsgs->SetTitle("Reaction energy (c.m.) vs track1 #theta_{c.m.} in gsgs");
+   h_Ebcm_theta_gsgs->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   h_Ebcm_theta_gsgs->GetYaxis()->SetTitle("track1 #theta1_{c.m.} [deg]");
+   gPad->SetLogz();
+   h_Ebcm_theta_gsgs->SetMinimum(1);
+   h_Ebcm_theta_gsgs->Draw("colz");
+
+   TCanvas *c55 = new TCanvas("c55", "c55");
+   c55->cd();
+   h_Ebcm_theta_gsgs_rebin->SetDirectory(0);
+   h_Ebcm_theta_gsgs_rebin->SetTitle("Reaction energy in c.m. vs track1 #theta_{c.m.} in gsgs");
+   h_Ebcm_theta_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   h_Ebcm_theta_gsgs_rebin->GetYaxis()->SetTitle("track1 #theta_{c.m.} [deg]");
+   gPad->SetLogz();
+   h_Ebcm_theta_gsgs_rebin->SetMinimum(1);
+   h_Ebcm_theta_gsgs_rebin->Draw("colz");
+
 #endif
 
    // Saving histograms in a .root file ...
@@ -2249,6 +2295,9 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_Ebcm_gsgs_cm90_cs->Write();
    h_Ebcm_DeltaE_gsgs_cm90->Write();
 
+   h_Ebcm_theta_gsgs->Write();
+   h_Ebcm_theta_gsgs_rebin->Write();
+
    // Excitation energy
    h_dE_12c->Write();
    h_dE_gsgs->Write();
@@ -2320,19 +2369,20 @@ void c12_12c12c_ana_76matm_vertcorre(){
    Results->Close();
 
    // cout of information
-   std::cout << "                                                                " << std::endl << std::endl;
+   std::cout << std::string(70, ' ') << std::endl;
    std::cout << "Finished analysis. Displaying analysis results..." << std::endl;
    std::cout << " Number of all events: " << nevents << std::endl;
+   /*
    std::cout << " Maximum radius of hits: " << max_r_max << " mm, Trigger radius: " << r_tri << " mm" << std::endl;
    std::cout << " Maximum radius of hits in 12c12c events: " << max_r_max_12c << " mm, Trigger radius: " << r_tri_12c << " mm" << std::endl;
-   std::cout << std::endl;
+   */
 
    // stop timer
    timer.Stop();
    Double_t rtime = timer.RealTime();
    Double_t ctime = timer.CpuTime();
-   cout << endl;
-   cout << " Real time: " << rtime << " s, CPU time: " << ctime << " s" << endl << endl;
+   std::cout << std::endl;
+   std::cout << " Real time: " << rtime << " s, CPU time: " << ctime << " s" << std::endl << std::endl;
 
 }
 
@@ -2784,4 +2834,119 @@ TGraph* read_crosssection_lab(TString crossFile){
    }
    TGraph *gcs = new TGraph(n_cs, plot.at(0).data(), plot.at(1).data());
    return gcs;
+}
+
+TH2F* Rebin2DCentering(TH2F *h, Double_t dx, Double_t dy, const char *name, Double_t x_cen, Double_t y_cen){
+
+   if (!h){
+      throw std::invalid_argument("Invalid histogram");
+   }
+
+   // For boundary of bin and map of old and new bin number
+   struct AxisData {
+      std::vector<Double_t> edges;
+      std::vector<Int_t> map;
+   };
+
+   // calculation for x and y axis
+   auto calc = [](const TAxis *axis, Double_t width, Double_t center) -> AxisData {
+
+      const Double_t eps = 1.e-6;
+      Int_t n = axis->GetNbins();
+      Double_t dw = axis->GetBinWidth(1);
+      std::vector<Int_t> cuts;
+      AxisData result;
+
+      // check of enterd situation
+      if (axis->GetXbins()->GetSize() || !std::isfinite(width) || width <= 0. || !std::isfinite(center) || !std::isfinite(dw) || dw <= 0.){
+         throw std::invalid_argument("Invalid axis or width");
+      }
+
+      // calculate number of bins to merge
+      Double_t ratio = width / dw;
+      Double_t rounded = std::round(ratio);
+
+      if (!std::isfinite(ratio) || rounded < 1 || rounded > n || std::abs(ratio - rounded) > eps){
+            throw std::invalid_argument("Invalid rebin width");
+      }
+      Int_t group = static_cast<Int_t>(rounded);
+
+      // calculate offset of starting points
+      Double_t edge = center - width / 2.;
+      Double_t offset = (edge - axis->GetXmin()) / dw;
+      Double_t phase = std::fmod(offset, group);
+      Int_t shift = std::lround(phase);
+      if (!std::isfinite(phase) || std::abs(phase - std::round(phase)) > eps){
+         throw std::invalid_argument("Bin edges do not match");
+      }
+      shift %= group;
+      if (shift < 0){
+         shift += group;
+      }
+
+      // Save boundary positions of new bins in terms of original bin units
+      cuts.push_back(0);
+      Int_t first = (shift == 0) ? group : shift;
+      for (Long64_t i = first; i < n; i += group){
+         cuts.push_back(i);
+      }
+      cuts.push_back(n);
+
+      // Make new boundary of bins
+      result.edges.push_back(axis->GetXmin());
+      for (std::size_t i = 1; i + 1 < cuts.size(); i++){
+         result.edges.push_back(axis->GetBinLowEdge(cuts[i] + 1));
+      }
+      result.edges.push_back(axis->GetXmax());
+
+      // Create a mapping between original bin numbers and new bin numbers
+      Int_t nbins = result.edges.size() - 1;
+      result.map.resize(n + 2);
+      result.map[0] = 0;
+      result.map[n + 1] = nbins + 1;
+      for (Int_t i = 1; i <= nbins; i++) {
+         for (Int_t j = cuts[i - 1] + 1; j <= cuts[i]; j++){
+            result.map[j] = i;
+         }
+      }
+      return result;
+   };
+
+    // Calculate bin group for x and y axes
+   auto x = calc(h->GetXaxis(), dx, x_cen);
+   auto y = calc(h->GetYaxis(), dy, y_cen);
+   Int_t nx = x.edges.size() - 1;
+   Int_t ny = y.edges.size() - 1;
+
+   // Make new histogram
+   TH2F *hout = new TH2F(name, h->GetTitle(), nx, x.edges.data(), ny, y.edges.data());
+   hout->GetXaxis()->SetTitle(h->GetXaxis()->GetTitle());
+   hout->GetYaxis()->SetTitle(h->GetYaxis()->GetTitle());
+   hout->GetZaxis()->SetTitle(h->GetZaxis()->GetTitle());
+
+   // Storing statistival errors
+   if (!hout->GetSumw2N()) hout->Sumw2();
+   std::vector<Double_t> err2(hout->GetNcells(), 0.);
+
+    // Combine counts and statical errors including underflow and overflow
+   for (Int_t iy = 0; iy <= h->GetNbinsY() + 1; iy++) {
+      for (Int_t ix = 0; ix <= h->GetNbinsX() + 1; ix++) {
+         Int_t bin = hout->GetBin(x.map[ix], y.map[iy]);
+         Double_t count = h->GetBinContent(ix, iy);
+         Double_t error = h->GetBinError(ix, iy);
+         hout->AddBinContent(bin, count);
+         err2[bin] += error * error;
+      }
+   }
+
+   // Set statistical errors
+   for (Int_t i = 0; i < hout->GetNcells(); i++){
+      hout->SetBinError(i, std::sqrt(err2[i]));
+   }
+
+   // Update statistial info
+   hout->ResetStats();
+   hout->SetEntries(h->GetEntries());
+
+   return hout;
 }

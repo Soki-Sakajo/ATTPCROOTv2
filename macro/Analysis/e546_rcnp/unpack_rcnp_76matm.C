@@ -26,8 +26,9 @@ void unpack_rcnp_76matm(int run_num = 52){
   //  TString outputpath = "./vd_check_data/for_raw_eve_ana/";
   //TString outputpath = "./vd_check_data/vd4.05_files/";
   //  TString outputpath = "./vd_check_data/vd4.06_files/";
-  TString outputpath = "./vd_check_data/vd4.07_files/";
+  //  TString outputpath = "./vd_check_data/vd4.07_files/";
   //  TString outputpath = "./vd_check_data/vd4.08_files/";
+  TString outputpath = "./mini_hits_line_15/";
 
   TString inputFile = filepath + fileName + fileExt;
   TString scriptfile = "rcnp_map_size.xml";
@@ -119,7 +120,8 @@ void unpack_rcnp_76matm(int run_num = 52){
   ransacTask->SetPersistence(kTRUE);
   ransacTask->SetVerbose(kTRUE);
   ransacTask->SetDistanceThreshold(15.0); //12
-  ransacTask->SetMinHitsLine(30); //10
+  //  ransacTask->SetMinHitsLine(30); //10
+  ransacTask->SetMinHitsLine(15); //10
   // in AtRansacTask pattern tyepe set to line: auto patternType = AtPatternType::kLine;
   //1=Homemade Ransac(default); 2=Homemade Mlesac; 3=Homemade Lmeds; //4
   ransacTask->SetAlgorithm(1);
