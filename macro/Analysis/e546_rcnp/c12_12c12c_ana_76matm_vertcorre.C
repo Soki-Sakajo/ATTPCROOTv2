@@ -48,15 +48,17 @@ void c12_12c12c_ana_76matm_vertcorre(){
 
    // set parameters
    Double_t del_phi = 10; // cut value; phi1 - phi2 - 180 deg < del_phi
+   Double_t range_phi = del_phi + 5; // for hist range of phi difference
+   Double_t dp_rb = 2; // rebin parameter for phi difference
+   Double_t phi_rb = 4; // rebin parameter for phi distribution
 
    // directory (drift velocity)
    Double_t vd_val = 4.07;
 
    // files.
-   std::vector runNums = {52};
+   //   std::vector runNums = {52};
    //   std::vector runNums = {50,51,52,53,54,55,56,57,58};
 
-   /*
    // evt file run
    std::vector runNums = {
       28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,47,50,
@@ -64,6 +66,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
       78,79,80,81,82,83,84,85,86,87,88,90,91,92,95,107,108,109,110,111,
       112
    };
+   /*
    */
 
    /*
@@ -103,7 +106,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    const Int_t nE = std::lround(Emax/w_E);
    const Int_t nTheta = std::lround(180/w_theta);
    const Double_t re_dE = dE; // for Rebin of x
-   const Double_t re_dtheta = 3; // for Rebin of y
+   const Double_t re_dtheta = 4; // for Rebin of y
 
    bool kine_comp_b = false;
    Int_t run_start = runNums.front();
@@ -383,6 +386,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
    Double_t Ebeam_cm = 0;
    Double_t SumkineE = 0;
    Double_t DeltaE = 0;
+   Double_t dif_phi = 0;
+   Double_t ave_phi = 0;
    Double_t track_theta[narray];
    Double_t track_phi[narray];
    Double_t track_range[narray];
@@ -437,10 +442,57 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH2F *h_thetalab_thetalab_gsex = new TH2F("h_thetalab_thetalab_gsex", "h_thetalab_thetalab_gsex", 200, 0, 100, 200, 0, 100);
    TH2F *h_thetalab_thetalab_exex = new TH2F("h_thetalab_thetalab_exex", "h_thetalab_thetalab_exex", 200, 0, 100, 200, 0, 100);
 
+   // ... .. phi distribution
+   TH1D *h_philab1 = new TH1D("h_philab1", "h_philab1", 400, -199, 201);
+   TH1D *h_philab1_cutphi = new TH1D("h_philab1_cutphi", "h_philab1_cutphi", 400, -199, 201);
+   TH1D *h_philab1_12c12c = new TH1D("h_philab1_12c12c", "h_philab1_12c12c", 400, -199, 201);
+   TH1D *h_philab1_12c12c_ver = new TH1D("h_philab1_12c12c_ver", "h_philab1_12c12c_ver", 400, -199, 201);
+   TH1D *h_philab1_gsgs = new TH1D("h_philab1_gsgs", "h_philab1_gsgs", 400, -199, 201);
+   TH1D *h_philab1_gsex = new TH1D("h_philab1_gsex", "h_philab1_gsex", 400, -199, 201);
+   TH1D *h_philab1_exex = new TH1D("h_philab1_exex", "h_philab1_exex", 400, -199, 201);
+
+   TH1D *h_philab2 = new TH1D("h_philab2", "h_philab2", 400, -199, 201);
+   TH1D *h_philab2_cutphi = new TH1D("h_philab2_cutphi", "h_philab2_cutphi", 400, -199, 201);
+   TH1D *h_philab2_12c12c = new TH1D("h_philab2_12c12c", "h_philab2_12c12c", 400, -199, 201);
+   TH1D *h_philab2_12c12c_ver = new TH1D("h_philab2_12c12c_ver", "h_philab2_12c12c_ver", 400, -199, 201);
+   TH1D *h_philab2_gsgs = new TH1D("h_philab2_gsgs", "h_philab2_gsgs", 400, -199, 201);
+   TH1D *h_philab2_gsex = new TH1D("h_philab2_gsex", "h_philab2_gsex", 400, -199, 201);
+   TH1D *h_philab2_exex = new TH1D("h_philab2_exex", "h_philab2_exex", 400, -199, 201);
+
+   TH1D *h_philab = new TH1D("h_philab", "h_philab", 400, -199, 201);
+   TH1D *h_philab_cutphi = new TH1D("h_philab_cutphi", "h_philab_cutphi", 400, -199, 201);
+   TH1D *h_philab_12c12c = new TH1D("h_philab_12c12c", "h_philab_12c12c", 400, -199, 201);
+   TH1D *h_philab_12c12c_ver = new TH1D("h_philab_12c12c_ver", "h_philab_12c12c_ver", 400, -199, 201);
+   TH1D *h_philab_gsgs = new TH1D("h_philab_gsgs", "h_philab_gsgs", 400, -199, 201);
+   TH1D *h_philab_gsex = new TH1D("h_philab_gsex", "h_philab_gsex", 400, -199, 201);
+   TH1D *h_philab_exex = new TH1D("h_philab_exex", "h_philab_exex", 400, -199, 201);
+
+   // ... .. average of phi
+   TH1D *h_ave_philab = new TH1D("h_ave_philab", "h_ave_phi_lab", 360, -179, 181);
+   TH1D *h_ave_philab_cutphi = new TH1D("h_ave_philab_cutphi", "h_ave_philab_cutphi", 200, -99, 101);
+   TH1D *h_ave_philab_12c12c = new TH1D("h_ave_philab_12c12c", "h_ave_philab_12c12c", 200, -99, 101);
+   TH1D *h_ave_philab_12c12c_ver = new TH1D("h_ave_philab_12c12c_ver", "h_ave_philab_12c12c_ver", 200, -99, 101);
+   TH1D *h_ave_philab_gsgs = new TH1D("h_ave_philab_gsgs", "h_ave_philab_gsgs", 200, -99, 101);
+   TH1D *h_ave_philab_gsex = new TH1D("h_ave_philab_gsex", "h_ave_philab_gsex", 200, -99, 101);
+   TH1D *h_ave_philab_exex = new TH1D("h_ave_philab_exex", "h_ave_philab_exex", 200, -99, 101);
+
+   // ... .. phi differences
+   TH1D *h_dif_philab = new TH1D("h_dif_philab", "h_dif_phi_lab", 360, -179, 181);
+   TH1D *h_dif_philab_cutphi = new TH1D("h_dif_philab_cutphi", "h_dif_philab_cutphi", 360, -179, 181);
+   TH1D *h_dif_philab_12c12c = new TH1D("h_dif_philab_12c12c", "h_dif_philab_12c12c", 360, -179, 181);
+   TH1D *h_dif_philab_12c12c_ver = new TH1D("h_dif_philab_12c12c_ver", "h_dif_philab_12c12c_ver", 360, -179, 181);
+   TH1D *h_dif_philab_gsgs = new TH1D("h_dif_philab_gsgs", "h_dif_philab_gsgs", 360, -179, 181);
+   TH1D *h_dif_philab_gsex = new TH1D("h_dif_philab_gsex", "h_dif_philab_gsex", 360, -179, 181);
+   TH1D *h_dif_philab_exex = new TH1D("h_dif_philab_exex", "h_dif_philab_exex", 360, -179, 181);
+
    // ... .. phi vs phi
+   TH2F *h_philab_philab = new TH2F("h_philab_philab", "h_philab_philab", 360, -180, 180, 360, -180, 180);
    TH2F *h_philab_philab_cutphi = new TH2F("h_philab_philab_cutphi", "h_philab_philab_cutphi", 360, -180, 180, 360, -180, 180);
-   TH2F *h_philab_philab_12c12c = new TH2F("h_philab_philab_cutphi_12c", "h_philab_philab_cutphi_12c", 360, -180, 180, 360, -180, 180);
+   TH2F *h_philab_philab_12c12c = new TH2F("h_philab_philab_12c12c", "h_philab_philab_12c12c", 360, -180, 180, 360, -180, 180);
+   TH2F *h_philab_philab_12c12c_ver = new TH2F("h_philab_philab_12c12c_ver", "h_philab_philab_12c12c_ver", 360, -180, 180, 360, -180, 180);
    TH2F *h_philab_philab_gsgs = new TH2F("h_philab_philab_gsgs", "h_philab_philab_gsgs", 360, -180, 180, 360, -180, 180);
+   TH2F *h_philab_philab_gsex = new TH2F("h_philab_philab_gsex", "h_philab_philab_gsex", 360, -180, 180, 360, -180, 180);
+   TH2F *h_philab_philab_exex = new TH2F("h_philab_philab_exex", "h_philab_philab_exex", 360, -180, 180, 360, -180, 180);
    TH2F *h_philab_philab_gsgs_cm90 = new TH2F("h_philab_philab_gsgs_cm90", "h_philab_philab_gsgs_cm90", 360, -180, 180, 360, -180, 180);
 
    // ... vertex of tracks
@@ -501,6 +553,9 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH2F *h_Ebcm_DeltaE_gsgs_cm90 = new TH2F("h_Ebcm_DeltaE_gsgs_cm90", "h_Ebcm_DeltaE_gsgs_cm90;E_{beam.cm} [MeV];#DeltaE [MeV]", 80, 0, 40, 200, -5, 15);
 
    TH2F *h_Ebcm_theta_gsgs = new TH2F("h_Ebcm_theta_gsgs", "h_Ebcm_theta_gsgs;E_{beam.cm} [MeV];#theta [deg]", nE, 0, Emax, nTheta, 0, 180);
+   TH2F *h_Ebcm_theta1_gsgs = new TH2F("h_Ebcm_theta1_gsgs", "h_Ebcm_theta1_gsgs;E_{beam.cm} [MeV];#theta [deg]", nE, 0, Emax, nTheta, 0, 180);
+   TH2F *h_Ebcm_theta2_gsgs = new TH2F("h_Ebcm_theta2_gsgs", "h_Ebcm_theta2_gsgs;E_{beam.cm} [MeV];#theta [deg]", nE, 0, Emax, nTheta, 0, 180);
+   TH2F *h_Ebcm_theta_all_gsgs = new TH2F("h_Ebcm_theta_all_gsgs", "h_Ebcm_theta_all_gsgs;E_{beam.cm} [MeV];#theta [deg]", nE, 0, Emax, nTheta, 0, 180);
 
    // ... Excitation energy 
    TH1F *h_dE_12c = new TH1F("h_dE_12c", "h_dE_12c;Ex [MeV]", 200, -5, 15);
@@ -895,6 +950,16 @@ void c12_12c12c_ana_76matm_vertcorre(){
             itrack ++;
          }
 
+         h_philab_philab->Fill(track_phi[0], track_phi[1]);
+         h_philab1->Fill(track_phi[0]);
+         h_philab2->Fill(track_phi[1]);
+         h_philab->Fill(track_phi[0]);
+         h_philab->Fill(track_phi[1]);
+         ave_phi = (track_phi[0] + track_phi[1])/2;
+         h_ave_philab->Fill(ave_phi);
+         dif_phi = abs(track_phi[0] - track_phi[1])-180;
+         h_dif_philab->Fill(dif_phi);
+
          // check bragg curve
          n_bragg_true = std::count(track_braggd.begin(), track_braggd.end(), true);
          n_bragg_false = std::count(track_braggd.begin(), track_braggd.end(), false);
@@ -993,20 +1058,39 @@ void c12_12c12c_ana_76matm_vertcorre(){
             }
             // fill to histograms
             h_philab_philab_cutphi -> Fill(track_phi[0], track_phi[1]);
+            h_philab1_cutphi->Fill(track_phi[0]);
+            h_philab2_cutphi->Fill(track_phi[1]);
+            h_philab_cutphi->Fill(track_phi[0]);
+            h_philab_cutphi->Fill(track_phi[1]);
+            h_ave_philab_cutphi->Fill(ave_phi);
+            h_dif_philab_cutphi->Fill(dif_phi);
             if (ntrack == 2){
                if (track_12c[0] && track_12c[1]){
                   Double_t sum_theta = track_theta[0] + track_theta[1];
-                  h_kineE_thetalab_carbon -> Fill(track_theta[0], vertex_KinE[0]);
-                  h_kineE_thetalab_carbon -> Fill(track_theta[1], vertex_KinE[1]);
-                  h_thetalab_thetalab_cut12c_ela -> Fill(track_theta[0], track_theta[1]);
-                  h_philab_philab_12c12c -> Fill(track_phi[0], track_phi[1]);
-                  h_sum_theta_cut12c_ela -> Fill(sum_theta);
+                  Double_t theta_sma = -200;
+                  h_kineE_thetalab_carbon->Fill(track_theta[0], vertex_KinE[0]);
+                  h_kineE_thetalab_carbon->Fill(track_theta[1], vertex_KinE[1]);
+                  h_thetalab_thetalab_cut12c_ela->Fill(track_theta[0], track_theta[1]);
+                  h_philab_philab_12c12c->Fill(track_phi[0], track_phi[1]);
+                  h_philab1_12c12c->Fill(track_phi[0]);
+                  h_philab2_12c12c->Fill(track_phi[1]);
+                  h_philab_12c12c->Fill(track_phi[0]);
+                  h_philab_12c12c->Fill(track_phi[1]);
+                  h_sum_theta_cut12c_ela->Fill(sum_theta);
+                  h_ave_philab_12c12c->Fill(ave_phi);
+                  h_dif_philab_12c12c->Fill(dif_phi);
                   h_rmax_12c->Fill(r_max);
                   if(r_tri_12c > r_max && r_max > 0){
                      r_tri_12c = r_max;
                   }
                   if(r_max > max_r_max_12c){
                      max_r_max_12c = r_max;
+                  }
+                  if(track_theta[0] <= track_theta[1]){
+                     theta_sma = track_theta[0];
+                  }
+                  else if(track_theta[1] < track_theta[0]){
+                     theta_sma = track_theta[1];
                   }
                   n_12c12c ++;
                   if(tracks_vertex){
@@ -1016,6 +1100,13 @@ void c12_12c12c_ana_76matm_vertcorre(){
                      Ebeam_cm = Ebeam/2.0;
                      SumkineE = vertex_KinE[0] + vertex_KinE[1];
                      DeltaE = Ebeam - SumkineE;
+                     h_philab_philab_12c12c_ver->Fill(track_phi[0], track_phi[1]);
+                     h_philab1_12c12c_ver->Fill(track_phi[0]);
+                     h_philab2_12c12c_ver->Fill(track_phi[1]);
+                     h_philab_12c12c_ver->Fill(track_phi[0]);
+                     h_philab_12c12c_ver->Fill(track_phi[1]);
+                     h_ave_philab_12c12c_ver->Fill(ave_phi);
+                     h_dif_philab_12c12c_ver->Fill(dif_phi);
                      h_sumkine_verz_cut12c_ela->Fill(vtz, SumkineE);
                      h_sumkine_ver_Ebeam_cut12c_ela->Fill(Ebeam, SumkineE);
                      h_kineE_range_cut12c_ela->Fill(vertex_range[0], vertex_KinE[0]);
@@ -1043,13 +1134,23 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_Ebcm_gsgs->Fill(Ebeam_cm);
                         h_thetalab_thetalab_gsgs -> Fill(track_theta[0], track_theta[1]);
                         h_philab_philab_gsgs -> Fill(track_phi[0], track_phi[1]);
+                        h_philab1_gsgs->Fill(track_phi[0]);
+                        h_philab2_gsgs->Fill(track_phi[1]);
+                        h_philab_gsgs->Fill(track_phi[0]);
+                        h_philab_gsgs->Fill(track_phi[1]);
+                        h_ave_philab_gsgs->Fill(ave_phi);
+                        h_dif_philab_gsgs->Fill(dif_phi);
                         h_dE_gsgs->Fill(DeltaE);
                         h_kineE_thetalab_gsgs -> Fill(track_theta[0], vertex_KinE[0]);
                         h_kineE_thetalab_gsgs -> Fill(track_theta[1], vertex_KinE[1]);
                         h_kineE_range_gsgs->Fill(vertex_range[0], vertex_KinE[0]);
                         h_kineE_range_gsgs->Fill(vertex_range[1], vertex_KinE[1]);
                         h_ver_Ebeam_gsgs->Fill(vtz, Ebeam);
-                        h_Ebcm_theta_gsgs->Fill(Ebeam_cm, track_theta[0]*2);
+                        h_Ebcm_theta_gsgs->Fill(Ebeam_cm, theta_sma*2);
+                        h_Ebcm_theta1_gsgs->Fill(Ebeam_cm, track_theta[0]*2);
+                        h_Ebcm_theta2_gsgs->Fill(Ebeam_cm, track_theta[1]*2);
+                        h_Ebcm_theta_all_gsgs->Fill(Ebeam_cm, track_theta[0]*2);
+                        h_Ebcm_theta_all_gsgs->Fill(Ebeam_cm, track_theta[1]*2);
                         if(!kine_comp_b){
                            h_sumkine_verz_gsgs->Fill(vtz, SumkineE);
                            h_sumkine_Ebeam_gsgs->Fill(Ebeam, SumkineE);
@@ -1122,6 +1223,13 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_verxy_gsex -> Fill(vtx, vty);
                         h_verz_gsex -> Fill(vtz);
                         h_thetalab_thetalab_gsex -> Fill(track_theta[0], track_theta[1]);
+                        h_philab_philab_gsex -> Fill(track_phi[0], track_phi[1]);
+                        h_philab1_gsex->Fill(track_phi[0]);
+                        h_philab2_gsex->Fill(track_phi[1]);
+                        h_philab_gsex->Fill(track_phi[0]);
+                        h_philab_gsex->Fill(track_phi[1]);
+                        h_ave_philab_gsex->Fill(ave_phi);
+                        h_dif_philab_gsex->Fill(dif_phi);
                         h_dE_gsex->Fill(DeltaE);
 #ifdef vertex_depth
                         h_verz_gsex_index[vindex] -> Fill(vtz);
@@ -1145,6 +1253,13 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_verxy_exex -> Fill(vtx, vty);
                         h_verz_exex -> Fill(vtz);
                         h_thetalab_thetalab_exex -> Fill(track_theta[0], track_theta[1]);
+                        h_philab_philab_exex -> Fill(track_phi[0], track_phi[1]);
+                        h_philab1_exex->Fill(track_phi[0]);
+                        h_philab2_exex->Fill(track_phi[1]);
+                        h_philab_exex->Fill(track_phi[0]);
+                        h_philab_exex->Fill(track_phi[1]);
+                        h_ave_philab_exex->Fill(ave_phi);
+                        h_dif_philab_exex->Fill(dif_phi);
                         h_dE_exex->Fill(DeltaE);
 #ifdef vertex_depth
                         h_verz_exex_index[vindex] -> Fill(vtz);
@@ -1176,6 +1291,9 @@ void c12_12c12c_ana_76matm_vertcorre(){
 
 #ifdef rough_cross
    TH2F *h_Ebcm_theta_gsgs_rebin = Rebin2DCentering(h_Ebcm_theta_gsgs, re_dE, re_dtheta, "h_Ebcm_theta_gsgs_rebin", 20, 90);
+   TH2F *h_Ebcm_theta1_gsgs_rebin = Rebin2DCentering(h_Ebcm_theta1_gsgs, re_dE, re_dtheta, "h_Ebcm_theta1_gsgs_rebin", 20, 90);
+   TH2F *h_Ebcm_theta2_gsgs_rebin = Rebin2DCentering(h_Ebcm_theta2_gsgs, re_dE, re_dtheta, "h_Ebcm_theta2_gsgs_rebin", 20, 90);
+   TH2F *h_Ebcm_theta_all_gsgs_rebin = Rebin2DCentering(h_Ebcm_theta_all_gsgs, re_dE, re_dtheta, "h_Ebcm_theta_all_gsgs_rebin", 20, 90);
 
    std::cout << "Starting cross-section calculation." << std::string(10, ' ') << "\r" << std::flush;
    const Double_t theta_min = 43.0 * 2 * TMath::DegToRad();
@@ -2134,7 +2252,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    leg1->AddEntry(reill_90, "W.Reilly et.al", "PL");
    leg1->Draw("same");
    c52->Update();
-   c52->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_logy.pdf"));
+   //   c52->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_logy.pdf"));
 
    TCanvas *c53 = new TCanvas("c53", "c53");
    c53->cd();
@@ -2190,26 +2308,519 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   h_sum_theta_gsgs->GetXaxis()->SetRangeUser(85, 100);
    h_sum_theta_gsgs->Draw();
 
-   // need to delete
-   TCanvas *ct = new TCanvas("c_test", "c_test");
-   ct->cd();
-   h_Ebcm_theta_gsgs->SetDirectory(0);
-   h_Ebcm_theta_gsgs->SetTitle("Reaction energy (c.m.) vs track1 #theta_{c.m.} in gsgs");
-   h_Ebcm_theta_gsgs->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
-   h_Ebcm_theta_gsgs->GetYaxis()->SetTitle("track1 #theta1_{c.m.} [deg]");
-   gPad->SetLogz();
-   h_Ebcm_theta_gsgs->SetMinimum(1);
-   h_Ebcm_theta_gsgs->Draw("colz");
-
-   TCanvas *c55 = new TCanvas("c55", "c55");
-   c55->cd();
+   TCanvas *c55 = new TCanvas("c55", "c55", 1000, 1000);
+   c55->Divide(2,2);
+   c55->cd(1);
    h_Ebcm_theta_gsgs_rebin->SetDirectory(0);
-   h_Ebcm_theta_gsgs_rebin->SetTitle("Reaction energy in c.m. vs track1 #theta_{c.m.} in gsgs");
+   h_Ebcm_theta_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{c.m.} (small) in gsgs");
    h_Ebcm_theta_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
-   h_Ebcm_theta_gsgs_rebin->GetYaxis()->SetTitle("track1 #theta_{c.m.} [deg]");
+   h_Ebcm_theta_gsgs_rebin->GetYaxis()->SetTitle("#theta_{c.m.} [deg]");
    gPad->SetLogz();
    h_Ebcm_theta_gsgs_rebin->SetMinimum(1);
    h_Ebcm_theta_gsgs_rebin->Draw("colz");
+   c55->cd(2);
+   h_Ebcm_theta1_gsgs_rebin->SetDirectory(0);
+   h_Ebcm_theta1_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{1, c.m.} in gsgs");
+   h_Ebcm_theta1_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   h_Ebcm_theta1_gsgs_rebin->GetYaxis()->SetTitle("#theta_{1, c.m.} [deg]");
+   gPad->SetLogz();
+   h_Ebcm_theta1_gsgs_rebin->SetMinimum(1);
+   h_Ebcm_theta1_gsgs_rebin->Draw("colz");
+   c55->cd(3);
+   h_Ebcm_theta2_gsgs_rebin->SetDirectory(0);
+   h_Ebcm_theta2_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{c.m.} in gsgs");
+   h_Ebcm_theta2_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   h_Ebcm_theta2_gsgs_rebin->GetYaxis()->SetTitle("#theta_{c.m.} [deg]");
+   gPad->SetLogz();
+   h_Ebcm_theta2_gsgs_rebin->SetMinimum(1);
+   h_Ebcm_theta2_gsgs_rebin->Draw("colz");
+   c55->cd(4);
+   h_Ebcm_theta_all_gsgs_rebin->SetDirectory(0);
+   h_Ebcm_theta_all_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{c.m.} in gsgs");
+   h_Ebcm_theta_all_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   h_Ebcm_theta_all_gsgs_rebin->GetYaxis()->SetTitle("#theta_{c.m.} [deg]");
+   gPad->SetLogz();
+   h_Ebcm_theta_all_gsgs_rebin->SetMinimum(1);
+   h_Ebcm_theta_all_gsgs_rebin->Draw("colz");
+
+   TCanvas *c56 = new TCanvas("c56", "c56", 1600, 1000);
+   c56->Divide(4,3);
+   c56->cd(1);
+   h_philab_philab->SetDirectory(0);
+   h_philab_philab->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab->SetTitle(Form("Phi_LAB Phi_LAB"));
+   gPad->SetLogz();
+   h_philab_philab->SetMinimum(1);
+   h_philab_philab->Draw("colz");
+   c56->cd(2);
+   h_philab_philab_cutphi->SetDirectory(0);
+   h_philab_philab_cutphi->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_cutphi->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_cutphi->SetTitle(Form("Phi_LAB Phi_LAB (phi1-phi2-180 < %d )", (int)del_phi));
+   gPad->SetLogz();
+   h_philab_philab_cutphi->SetMinimum(1);
+   h_philab_philab_cutphi->Draw("colz");
+   c56->cd(3);
+   h_philab_philab_12c12c->SetDirectory(0);
+   h_philab_philab_12c12c->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c->SetTitle(Form("Phi_LAB Phi_LAB (12c12c)"));
+   gPad->SetLogz();
+   h_philab_philab_12c12c->SetMinimum(1);
+   h_philab_philab_12c12c->Draw("colz");
+   c56->cd(4);
+   h_philab_philab_12c12c_ver->SetDirectory(0);
+   h_philab_philab_12c12c_ver->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->SetTitle(Form("Phi_LAB Phi_LAB (12c12c, tracks_vertex==true)"));
+   gPad->SetLogz();
+   h_philab_philab_12c12c_ver->SetMinimum(1);
+   h_philab_philab_12c12c_ver->Draw("colz");
+
+   c56->cd(5);
+   h_ave_philab->SetDirectory(0);
+   h_ave_philab->SetLineColor(kBlue);
+   //   h_ave_philab->SetLineWidth(2);
+   h_ave_philab->Rebin(phi_rb);
+   //   h_ave_philab->GetXaxis()->SetRangeUser(0, 35);
+   h_ave_philab->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab->SetTitle(Form("average of Phi_lab"));
+   h_ave_philab->Draw("");
+   c56->cd(6);
+   h_ave_philab_cutphi->SetDirectory(0);
+   h_ave_philab_cutphi->SetLineColor(kBlue);
+   //   h_ave_philab_cutphi->SetLineWidth(2);
+   h_ave_philab_cutphi->Rebin(phi_rb);
+   h_ave_philab_cutphi->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab_cutphi->SetTitle(Form("average of Phi_lab (phi1-phi2-180 < %d )", (int)del_phi));
+   h_ave_philab_cutphi->Draw("");
+   c56->cd(7);
+   h_ave_philab_12c12c->SetDirectory(0);
+   h_ave_philab_12c12c->SetLineColor(kBlue);
+   //   h_ave_philab_12c12c->SetLineWidth(2);
+   h_ave_philab_12c12c->Rebin(phi_rb);
+   h_ave_philab_12c12c->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab_12c12c->SetTitle(Form("average of Phi_lab (12c12c)"));
+   h_ave_philab_12c12c->Draw("");
+   c56->cd(8);
+   h_ave_philab_12c12c_ver->SetDirectory(0);
+   h_ave_philab_12c12c_ver->SetLineColor(kBlue);
+   //   h_ave_philab_12c12c_ver->SetLineWidth(2);
+   h_ave_philab_12c12c_ver->Rebin(phi_rb);
+   h_ave_philab_12c12c_ver->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab_12c12c_ver->SetTitle(Form("average of Phi_lab (12c12c tracks_vertex==true)"));
+   h_ave_philab_12c12c_ver->Draw("");
+
+   c56->cd(9);
+   h_dif_philab->SetDirectory(0);
+   h_dif_philab->SetLineColor(kBlue);
+   //   h_dif_philab->SetLineWidth(2);
+   h_dif_philab->Rebin(dp_rb);
+   //   h_dif_philab->GetXaxis()->SetRangeUser(0, 35);
+   h_dif_philab->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180"));
+   h_dif_philab->Draw("");
+   c56->cd(10);
+   h_dif_philab_cutphi->SetDirectory(0);
+   h_dif_philab_cutphi->SetLineColor(kBlue);
+   //   h_dif_philab_cutphi->SetLineWidth(2);
+   h_dif_philab_cutphi->Rebin(dp_rb);
+   h_dif_philab_cutphi->GetXaxis()->SetRangeUser(-range_phi, range_phi);
+   h_dif_philab_cutphi->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab_cutphi->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180 (phi1-phi2-180 < %d )", (int)del_phi));
+   h_dif_philab_cutphi->Draw("");
+   c56->cd(11);
+   h_dif_philab_12c12c->SetDirectory(0);
+   h_dif_philab_12c12c->SetLineColor(kBlue);
+   //   h_dif_philab_12c12c->SetLineWidth(2);
+   h_dif_philab_12c12c->Rebin(dp_rb);
+   h_dif_philab_12c12c->GetXaxis()->SetRangeUser(-range_phi, range_phi);
+   h_dif_philab_12c12c->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab_12c12c->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180 (12c12c)"));
+   h_dif_philab_12c12c->Draw("");
+   c56->cd(12);
+   h_dif_philab_12c12c_ver->SetDirectory(0);
+   h_dif_philab_12c12c_ver->SetLineColor(kBlue);
+   //   h_dif_philab_12c12c_ver->SetLineWidth(2);
+   h_dif_philab_12c12c_ver->Rebin(dp_rb);
+   h_dif_philab_12c12c_ver->GetXaxis()->SetRangeUser(-range_phi, range_phi);
+   h_dif_philab_12c12c_ver->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab_12c12c_ver->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180 (12c12c tracks_vertex==true)"));
+   h_dif_philab_12c12c_ver->Draw("");
+
+   TCanvas *c57 = new TCanvas("c57", "c57", 1600, 1000);
+   c57->Divide(4,3);
+   c57->cd(1);
+   h_philab_philab_12c12c_ver->SetDirectory(0);
+   h_philab_philab_12c12c_ver->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->SetTitle(Form("Phi_LAB Phi_LAB (12c12c, tracks_vertex==true)"));
+   gPad->SetLogz();
+   h_philab_philab_12c12c_ver->SetMinimum(1);
+   h_philab_philab_12c12c_ver->Draw("colz");
+   c57->cd(2);
+   h_philab_philab_gsgs->SetDirectory(0);
+   h_philab_philab_gsgs->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs->SetTitle(Form("Phi_LAB Phi_LAB (gsgs)"));
+   gPad->SetLogz();
+   h_philab_philab_gsgs->SetMinimum(1);
+   h_philab_philab_gsgs->Draw("colz");
+   c57->cd(3);
+   h_philab_philab_gsex->SetDirectory(0);
+   h_philab_philab_gsex->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_gsex->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_gsex->SetTitle(Form("Phi_LAB Phi_LAB (gsex)"));
+   gPad->SetLogz();
+   h_philab_philab_gsex->SetMinimum(1);
+   h_philab_philab_gsex->Draw("colz");
+   c57->cd(4);
+   h_philab_philab_exex->SetDirectory(0);
+   h_philab_philab_exex->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_exex->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_exex->SetTitle(Form("Phi_LAB Phi_LAB (exex)"));
+   gPad->SetLogz();
+   h_philab_philab_exex->SetMinimum(1);
+   h_philab_philab_exex->Draw("colz");
+
+   c57->cd(5);
+   h_ave_philab_12c12c_ver->SetDirectory(0);
+   h_ave_philab_12c12c_ver->SetLineColor(kBlue);
+   //   h_ave_philab_12c12c_ver->SetLineWidth(2);
+   //   h_ave_philab_12c12c_ver->Rebin(phi_rb);
+   h_ave_philab_12c12c_ver->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab_12c12c_ver->SetTitle(Form("average of Phi_lab (12c12c tracks_vertex==true)"));
+   h_ave_philab_12c12c_ver->Draw("");
+   c57->cd(6);
+   h_ave_philab_gsgs->SetDirectory(0);
+   h_ave_philab_gsgs->SetLineColor(kBlue);
+   //   h_ave_philab_gsgs->SetLineWidth(2);
+   h_ave_philab_gsgs->Rebin(phi_rb);
+   h_ave_philab_gsgs->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab_gsgs->SetTitle(Form("average of Phi_lab (gsgs)"));
+   h_ave_philab_gsgs->Draw("");
+   c57->cd(7);
+   h_ave_philab_gsex->SetDirectory(0);
+   h_ave_philab_gsex->SetLineColor(kBlue);
+   //   h_ave_philab_gsex->SetLineWidth(2);
+   h_ave_philab_gsex->Rebin(phi_rb);
+   h_ave_philab_gsex->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab_gsex->SetTitle(Form("average of Phi_lab (gsex)"));
+   h_ave_philab_gsex->Draw("");
+   c57->cd(8);
+   h_ave_philab_exex->SetDirectory(0);
+   h_ave_philab_exex->SetLineColor(kBlue);
+   //   h_ave_philab_exex->SetLineWidth(2);
+   h_ave_philab_exex->Rebin(phi_rb);
+   h_ave_philab_exex->GetXaxis()->SetTitle("ave_phi [deg]");
+   h_ave_philab_exex->SetTitle(Form("average of Phi_lab (exex)"));
+   h_ave_philab_exex->Draw("");
+
+   c57->cd(9);
+   h_dif_philab_12c12c_ver->SetDirectory(0);
+   h_dif_philab_12c12c_ver->SetLineColor(kBlue);
+   //   h_dif_philab_12c12c_ver->SetLineWidth(2);
+   //   h_dif_philab_12c12c_ver->Rebin(dp_rb);
+   h_dif_philab_12c12c_ver->GetXaxis()->SetRangeUser(-range_phi, range_phi);
+   h_dif_philab_12c12c_ver->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab_12c12c_ver->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180 (12c12c tracks_vertex==true)"));
+   h_dif_philab_12c12c_ver->Draw("");
+   c57->cd(10);
+   h_dif_philab_gsgs->SetDirectory(0);
+   h_dif_philab_gsgs->SetLineColor(kBlue);
+   //   h_dif_philab_gsgs->SetLineWidth(2);
+   h_dif_philab_gsgs->Rebin(dp_rb);
+   h_dif_philab_gsgs->GetXaxis()->SetRangeUser(-range_phi, range_phi);
+   h_dif_philab_gsgs->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab_gsgs->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180 (gsgs)"));
+   h_dif_philab_gsgs->Draw("");
+   c57->cd(11);
+   h_dif_philab_gsex->SetDirectory(0);
+   h_dif_philab_gsex->SetLineColor(kBlue);
+   //   h_dif_philab_gsex->SetLineWidth(2);
+   h_dif_philab_gsex->Rebin(dp_rb);
+   h_dif_philab_gsex->GetXaxis()->SetRangeUser(-range_phi, range_phi);
+   h_dif_philab_gsex->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab_gsex->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180 (gsex)"));
+   h_dif_philab_gsex->Draw("");
+   c57->cd(12);
+   h_dif_philab_exex->SetDirectory(0);
+   h_dif_philab_exex->SetLineColor(kBlue);
+   //   h_dif_philab_exex->SetLineWidth(2);
+   h_dif_philab_exex->Rebin(dp_rb);
+   h_dif_philab_exex->GetXaxis()->SetRangeUser(-range_phi, range_phi);
+   h_dif_philab_exex->GetXaxis()->SetTitle("dif_phi [deg]");
+   h_dif_philab_exex->SetTitle(Form("Difference of Phi_lab = |phi_1 - phi_2| - 180 (exex)"));
+   h_dif_philab_exex->Draw("");
+
+   TCanvas *c58 = new TCanvas("c58", "c58", 1200, 1000);
+   c58->Divide(4,4);
+   c58->cd(1);
+   h_philab_philab->SetDirectory(0);
+   h_philab_philab->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab->SetTitle(Form("Phi_LAB Phi_LAB"));
+   gPad->SetLogz();
+   h_philab_philab->SetMinimum(1);
+   h_philab_philab->Draw("colz");
+   c58->cd(2);
+   h_philab_philab_cutphi->SetDirectory(0);
+   h_philab_philab_cutphi->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_cutphi->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_cutphi->SetTitle(Form("Phi_LAB Phi_LAB (phi1-phi2-180 < %d )", (int)del_phi));
+   gPad->SetLogz();
+   h_philab_philab_cutphi->SetMinimum(1);
+   h_philab_philab_cutphi->Draw("colz");
+   c58->cd(3);
+   h_philab_philab_12c12c->SetDirectory(0);
+   h_philab_philab_12c12c->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c->SetTitle(Form("Phi_LAB Phi_LAB (12c12c)"));
+   gPad->SetLogz();
+   h_philab_philab_12c12c->SetMinimum(1);
+   h_philab_philab_12c12c->Draw("colz");
+   c58->cd(4);
+   h_philab_philab_12c12c_ver->SetDirectory(0);
+   h_philab_philab_12c12c_ver->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->SetTitle(Form("Phi_LAB Phi_LAB (12c12c, tracks_vertex==true)"));
+   gPad->SetLogz();
+   h_philab_philab_12c12c_ver->SetMinimum(1);
+   h_philab_philab_12c12c_ver->Draw("colz");
+
+   c58->cd(5);
+   h_philab1->SetDirectory(0);
+   h_philab1->SetLineColor(kBlue);
+   //   h_philab1->SetLineWidth(2);
+   h_philab1->Rebin(phi_rb);
+   h_philab1->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1->SetTitle(Form("#phi_{1, lab} (all events)"));
+   h_philab1->Draw("");
+   c58->cd(6);
+   h_philab1_cutphi->SetDirectory(0);
+   h_philab1_cutphi->SetLineColor(kBlue);
+   //   h_philab1_cutphi->SetLineWidth(2);
+   h_philab1_cutphi->Rebin(phi_rb);
+   h_philab1_cutphi->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1_cutphi->SetTitle(Form("#phi_{1, lab} (phi1-phi2-180 < %d )", (int)del_phi));
+   h_philab1_cutphi->Draw("");
+   c58->cd(7);
+   h_philab1_12c12c->SetDirectory(0);
+   h_philab1_12c12c->SetLineColor(kBlue);
+   //   h_philab1_12c12c->SetLineWidth(2);
+   h_philab1_12c12c->Rebin(phi_rb);
+   h_philab1_12c12c->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1_12c12c->SetTitle(Form("#phi_{1, lab} (12c12c)"));
+   h_philab1_12c12c->Draw("");
+   c58->cd(8);
+   h_philab1_12c12c_ver->SetDirectory(0);
+   h_philab1_12c12c_ver->SetLineColor(kBlue);
+   //   h_philab1_12c12c_ver->SetLineWidth(2);
+   h_philab1_12c12c_ver->Rebin(phi_rb);
+   h_philab1_12c12c_ver->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1_12c12c_ver->SetTitle(Form("#phi_{1, lab} (12c12c tracks_vertex==true)"));
+   h_philab1_12c12c_ver->Draw("");
+
+   c58->cd(9);
+   h_philab2->SetDirectory(0);
+   h_philab2->SetLineColor(kBlue);
+   //   h_philab2->SetLineWidth(2);
+   h_philab2->Rebin(phi_rb);
+   h_philab2->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2->SetTitle(Form("#phi_{2, lab} (all events)"));
+   h_philab2->Draw("");
+   c58->cd(10);
+   h_philab2_cutphi->SetDirectory(0);
+   h_philab2_cutphi->SetLineColor(kBlue);
+   //   h_philab2_cutphi->SetLineWidth(2);
+   h_philab2_cutphi->Rebin(phi_rb);
+   h_philab2_cutphi->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2_cutphi->SetTitle(Form("#phi_{2, lab} (phi1-phi2-180 < %d )", (int)del_phi));
+   h_philab2_cutphi->Draw("");
+   c58->cd(11);
+   h_philab2_12c12c->SetDirectory(0);
+   h_philab2_12c12c->SetLineColor(kBlue);
+   //   h_philab2_12c12c->SetLineWidth(2);
+   h_philab2_12c12c->Rebin(phi_rb);
+   h_philab2_12c12c->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2_12c12c->SetTitle(Form("#phi_{2, lab} (12c12c)"));
+   h_philab2_12c12c->Draw("");
+   c58->cd(12);
+   h_philab2_12c12c_ver->SetDirectory(0);
+   h_philab2_12c12c_ver->SetLineColor(kBlue);
+   //   h_philab2_12c12c_ver->SetLineWidth(2);
+   h_philab2_12c12c_ver->Rebin(phi_rb);
+   h_philab2_12c12c_ver->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2_12c12c_ver->SetTitle(Form("#phi_{2, lab} (12c12c tracks_vertex==true)"));
+   h_philab2_12c12c_ver->Draw("");
+
+   c58->cd(13);
+   h_philab->SetDirectory(0);
+   h_philab->SetLineColor(kBlue);
+   //   h_philab->SetLineWidth(2);
+   h_philab->Rebin(phi_rb);
+   h_philab->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab->SetTitle(Form("#phi_{lab} track1 and track2 (all events)"));
+   h_philab->Draw("");
+   c58->cd(14);
+   h_philab_cutphi->SetDirectory(0);
+   h_philab_cutphi->SetLineColor(kBlue);
+   //   h_philab_cutphi->SetLineWidth(2);
+   h_philab_cutphi->Rebin(phi_rb);
+   h_philab_cutphi->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab_cutphi->SetTitle(Form("#phi_{lab} track1 and track2 (phi1-phi2-180 < %d )", (int)del_phi));
+   h_philab_cutphi->Draw("");
+   c58->cd(15);
+   h_philab_12c12c->SetDirectory(0);
+   h_philab_12c12c->SetLineColor(kBlue);
+   //   h_philab_12c12c->SetLineWidth(2);
+   h_philab_12c12c->Rebin(phi_rb);
+   h_philab_12c12c->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab_12c12c->SetTitle(Form("#phi_{lab} track1 and track2 (12c12c)"));
+   h_philab_12c12c->Draw("");
+   c58->cd(16);
+   h_philab_12c12c_ver->SetDirectory(0);
+   h_philab_12c12c_ver->SetLineColor(kBlue);
+   //   h_philab_12c12c_ver->SetLineWidth(2);
+   h_philab_12c12c_ver->Rebin(phi_rb);
+   h_philab_12c12c_ver->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab_12c12c_ver->SetTitle(Form("#phi_{lab} track1 and track2 (12c12c tracks_vertex==true)"));
+   h_philab_12c12c_ver->Draw("");
+
+   TCanvas *c59 = new TCanvas("c59", "c59", 1200, 1000);
+   c59->Divide(4,4);
+   c59->cd(1);
+   h_philab_philab_12c12c_ver->SetDirectory(0);
+   h_philab_philab_12c12c_ver->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_12c12c_ver->SetTitle(Form("Phi_LAB Phi_LAB (12c12c, tracks_vertex==true)"));
+   gPad->SetLogz();
+   h_philab_philab_12c12c_ver->SetMinimum(1);
+   h_philab_philab_12c12c_ver->Draw("colz");
+   c59->cd(2);
+   h_philab_philab_gsgs->SetDirectory(0);
+   h_philab_philab_gsgs->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_gsgs->SetTitle(Form("Phi_LAB Phi_LAB (gsgs)"));
+   gPad->SetLogz();
+   h_philab_philab_gsgs->SetMinimum(1);
+   h_philab_philab_gsgs->Draw("colz");
+   c59->cd(3);
+   h_philab_philab_gsex->SetDirectory(0);
+   h_philab_philab_gsex->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_gsex->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_gsex->SetTitle(Form("Phi_LAB Phi_LAB (gsex)"));
+   gPad->SetLogz();
+   h_philab_philab_gsex->SetMinimum(1);
+   h_philab_philab_gsex->Draw("colz");
+   c59->cd(4);
+   h_philab_philab_exex->SetDirectory(0);
+   h_philab_philab_exex->GetXaxis()->SetTitle("track1_#phi_{LAB} [deg]");
+   h_philab_philab_exex->GetYaxis()->SetTitle("track2_#phi_{LAB} [deg]");
+   h_philab_philab_exex->SetTitle(Form("Phi_LAB Phi_LAB (exex)"));
+   gPad->SetLogz();
+   h_philab_philab_exex->SetMinimum(1);
+   h_philab_philab_exex->Draw("colz");
+
+   c59->cd(5);
+   h_philab1_12c12c_ver->SetDirectory(0);
+   h_philab1_12c12c_ver->SetLineColor(kBlue);
+   //   h_philab1_12c12c_ver->SetLineWidth(2);
+   //   h_philab1_12c12c_ver->Rebin(phi_rb);
+   h_philab1_12c12c_ver->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1_12c12c_ver->SetTitle(Form("#phi_{1, lab} (12c12c tracks_vertex==true)"));
+   h_philab1_12c12c_ver->Draw("");
+   c59->cd(6);
+   h_philab1_gsgs->SetDirectory(0);
+   h_philab1_gsgs->SetLineColor(kBlue);
+   //   h_philab1_gsgs->SetLineWidth(2);
+   h_philab1_gsgs->Rebin(phi_rb);
+   h_philab1_gsgs->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1_gsgs->SetTitle(Form("#phi_{1, lab} (gsgs)"));
+   h_philab1_gsgs->Draw("");
+   c59->cd(7);
+   h_philab1_gsex->SetDirectory(0);
+   h_philab1_gsex->SetLineColor(kBlue);
+   //   h_philab1_gsex->SetLineWidth(2);
+   h_philab1_gsex->Rebin(phi_rb);
+   h_philab1_gsex->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1_gsex->SetTitle(Form("#phi_{1, lab} (gsex)"));
+   h_philab1_gsex->Draw("");
+   c59->cd(8);
+   h_philab1_exex->SetDirectory(0);
+   h_philab1_exex->SetLineColor(kBlue);
+   //   h_philab1_exex->SetLineWidth(2);
+   h_philab1_exex->Rebin(phi_rb);
+   h_philab1_exex->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab1_exex->SetTitle(Form("#phi_{1, lab} (exex)"));
+   h_philab1_exex->Draw("");
+
+   c59->cd(9);
+   h_philab2_12c12c_ver->SetDirectory(0);
+   h_philab2_12c12c_ver->SetLineColor(kBlue);
+   //   h_philab2_12c12c_ver->SetLineWidth(2);
+   //   h_philab2_12c12c_ver->Rebin(phi_rb);
+   h_philab2_12c12c_ver->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2_12c12c_ver->SetTitle(Form("#phi_{2, lab} (12c12c tracks_vertex==true)"));
+   h_philab2_12c12c_ver->Draw("");
+   c59->cd(10);
+   h_philab2_gsgs->SetDirectory(0);
+   h_philab2_gsgs->SetLineColor(kBlue);
+   //   h_philab2_gsgs->SetLineWidth(2);
+   h_philab2_gsgs->Rebin(phi_rb);
+   h_philab2_gsgs->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2_gsgs->SetTitle(Form("#phi_{2, lab} (gsgs)"));
+   h_philab2_gsgs->Draw("");
+   c59->cd(11);
+   h_philab2_gsex->SetDirectory(0);
+   h_philab2_gsex->SetLineColor(kBlue);
+   //   h_philab2_gsex->SetLineWidth(2);
+   h_philab2_gsex->Rebin(phi_rb);
+   h_philab2_gsex->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2_gsex->SetTitle(Form("#phi_{2, lab} (gsex)"));
+   h_philab2_gsex->Draw("");
+   c59->cd(12);
+   h_philab2_exex->SetDirectory(0);
+   h_philab2_exex->SetLineColor(kBlue);
+   //   h_philab2_exex->SetLineWidth(2);
+   h_philab2_exex->Rebin(phi_rb);
+   h_philab2_exex->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab2_exex->SetTitle(Form("#phi_{2, lab} (exex)"));
+   h_philab2_exex->Draw("");
+
+   c59->cd(13);
+   h_philab_12c12c_ver->SetDirectory(0);
+   h_philab_12c12c_ver->SetLineColor(kBlue);
+   //   h_philab_12c12c_ver->SetLineWidth(2);
+   //   h_philab_12c12c_ver->Rebin(phi_rb);
+   h_philab_12c12c_ver->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab_12c12c_ver->SetTitle(Form("#phi_{lab} (12c12c tracks_vertex==true)"));
+   h_philab_12c12c_ver->Draw("");
+   c59->cd(14);
+   h_philab_gsgs->SetDirectory(0);
+   h_philab_gsgs->SetLineColor(kBlue);
+   //   h_philab_gsgs->SetLineWidth(2);
+   h_philab_gsgs->Rebin(phi_rb);
+   h_philab_gsgs->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab_gsgs->SetTitle(Form("#phi_{lab} (gsgs)"));
+   h_philab_gsgs->Draw("");
+   c59->cd(15);
+   h_philab_gsex->SetDirectory(0);
+   h_philab_gsex->SetLineColor(kBlue);
+   //   h_philab_gsex->SetLineWidth(2);
+   h_philab_gsex->Rebin(phi_rb);
+   h_philab_gsex->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab_gsex->SetTitle(Form("#phi_{lab} (gsex)"));
+   h_philab_gsex->Draw("");
+   c59->cd(16);
+   h_philab_exex->SetDirectory(0);
+   h_philab_exex->SetLineColor(kBlue);
+   //   h_philab_exex->SetLineWidth(2);
+   h_philab_exex->Rebin(phi_rb);
+   h_philab_exex->GetXaxis()->SetTitle("#phi_{lab} [deg]");
+   h_philab_exex->SetTitle(Form("#phi_{lab} (exex)"));
+   h_philab_exex->Draw("");
 
 #endif
 
@@ -2251,10 +2862,60 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_thetalab_thetalab_gsex->Write();
    h_thetalab_thetalab_exex->Write();
 
+   // phi
+   h_philab1->Write();
+   h_philab1_cutphi->Write();
+   h_philab1_12c12c->Write();
+   h_philab1_12c12c_ver->Write();
+   h_philab1_gsgs->Write();
+   h_philab1_gsex->Write();
+   h_philab1_exex->Write();
+   //   h_philab1_gsgs_cm90->Write();
+
+   h_philab2->Write();
+   h_philab2_cutphi->Write();
+   h_philab2_12c12c->Write();
+   h_philab2_12c12c_ver->Write();
+   h_philab2_gsgs->Write();
+   h_philab2_gsex->Write();
+   h_philab2_exex->Write();
+   //   h_philab2_gsgs_cm90->Write();
+
+   h_philab->Write();
+   h_philab_cutphi->Write();
+   h_philab_12c12c->Write();
+   h_philab_12c12c_ver->Write();
+   h_philab_gsgs->Write();
+   h_philab_gsex->Write();
+   h_philab_exex->Write();
+   //   h_philab_gsgs_cm90->Write();
+
+   // phi average
+   h_ave_philab->Write();
+   h_ave_philab_cutphi->Write();
+   h_ave_philab_12c12c->Write();
+   h_ave_philab_12c12c_ver->Write();
+   h_ave_philab_gsgs->Write();
+   h_ave_philab_gsex->Write();
+   h_ave_philab_exex->Write();
+
+   // phi differences
+   h_dif_philab->Write();
+   h_dif_philab_cutphi->Write();
+   h_dif_philab_12c12c->Write();
+   h_dif_philab_12c12c_ver->Write();
+   h_dif_philab_gsgs->Write();
+   h_dif_philab_gsex->Write();
+   h_dif_philab_exex->Write();
+
    //  phi vs phi
+   h_philab_philab->Write();
    h_philab_philab_cutphi->Write();
    h_philab_philab_12c12c->Write();
+   h_philab_philab_12c12c_ver->Write();
    h_philab_philab_gsgs->Write();
+   h_philab_philab_gsex->Write();
+   h_philab_philab_exex->Write();
    h_philab_philab_gsgs_cm90->Write();
 
    // vertex of tracks
