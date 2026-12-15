@@ -106,7 +106,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
    const Double_t w_theta = 0.1;
    const Int_t nE = std::lround(Emax/w_E);
    const Int_t nTheta = std::lround(180/w_theta);
-   const Double_t re_dE = dE/2; // for Rebin of x
+   //   const Double_t re_dE = dE/2; // for Rebin of x
+   const Double_t re_dE = dE; // for Rebin of x
    const Double_t re_dtheta = 8; // for Rebin of y
 
    bool kine_comp_b = false;
@@ -346,8 +347,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
    f_Ebeam->SetParameters(Ebeam_para[0], Ebeam_para[1], Ebeam_para[2], Ebeam_para[3], Ebeam_para[4], Ebeam_para[5]);
 
    vertz_para = cal_vertz_para(lise_data);
-   TF1 *f_vertz = new TF1("f_vertz", "[1]+[2]*([0]-x)+[3]*([0]-x)^2+[4]*([0]-x)^3+[5]*([0]-x)^4+[6]*([0]-x)^5", 0, 1000);
-   f_vertz->SetParameters(vertz_para[0], vertz_para[1], vertz_para[2], vertz_para[3], vertz_para[4], vertz_para[5], vertz_para[6]);
+   TF1 *f_vertz = new TF1("f_vertz", "([0]-x)*([1]+[2]*x+[3]*x^2+[4]*x^3+[5]*x^4)", 0, 80);
+   f_vertz->SetParameters(vertz_para[0], vertz_para[1], vertz_para[2], vertz_para[3], vertz_para[4], vertz_para[5]);
 
    // Characteristic definitions
    bool tracks_vertex = false;
@@ -557,7 +558,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH1D *h_Ebcm_gsgs_cm80 = new TH1D("h_Ebcm_gsgs_cm80", "h_Ebcm_gsgs_cm80;E_{bc} [MeV]", 80, 0, 40);
    TH1D *h_Ebcm_gsgs_cm90 = new TH1D("h_Ebcm_gsgs_cm90", "h_Ebcm_gsgs_cm90;E_{bc} [MeV]", 80, 0, 40);
 
-   TH1D *h_Ebcm_gsgs_cm90_cs = new TH1D("h_Ebcm_gsgs_cm90_cs", "h_Ebcm_gsgs_cm90;E_{bc} [MeV]", hEbin * 10, 0, Emax);
    TH2F *h_Ebcm_DeltaE_gsgs_cm90 = new TH2F("h_Ebcm_DeltaE_gsgs_cm90", "h_Ebcm_DeltaE_gsgs_cm90;E_{beam.cm} [MeV];#DeltaE [MeV]", 80, 0, 40, 200, -5, 15);
 
    TH2F *h_Ebcm_theta_gsgs = new TH2F("h_Ebcm_theta_gsgs", "h_Ebcm_theta_gsgs;E_{beam.cm} [MeV];#theta [deg]", nE, 0, Emax, nTheta, 0, 180);
@@ -738,6 +738,16 @@ void c12_12c12c_ana_76matm_vertcorre(){
          SumkineE = 0;
          DeltaE = 0;
          for (Int_t i = 0; i < narray; i ++){
+            track_theta[i] = 0;
+            track_phi[i] = 0;
+            track_range[i] = 0;
+            track_charge[i] = 0;
+            track_r[i] = 0;
+            track_dedx[i] = 0;
+            track_KinE[i] = 0;
+            vertx[i] = 0;
+            verty[i] = 0;
+            vertz[i] = 0;
             vertex_theta[i] = 0;
             vertex_phi[i] = 0;
             vertex_range[i] = 0;
@@ -754,6 +764,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
          if (ntrack > narray){
             std::cout << "Warning: Too many tracks. (narray = " << narray << "), run: " << runNum << ", event: " << i 
                         << ", ntrack: " << ntrack << std::endl;
+            continue;
          }
          //         int maxTrackNum{4};
          //         if (tracks.size() > maxTrackNum) continue;
@@ -1211,10 +1222,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
                            h_sumkine_kineE_gsgs_cm90->Fill(SumkineE, vertex_KinE[0]);
                            h_sumkine_kineE_gsgs_cm90->Fill(SumkineE, vertex_KinE[1]);
                            h_sumkine_Ebeam_gsgs_cm90->Fill(Ebeam, SumkineE);
-
                            h_philab_philab_gsgs_cm90 -> Fill(track_phi[0], track_phi[1]);
                            h_Ebcm_DeltaE_gsgs_cm90->Fill(Ebeam_cm, DeltaE);
-                           h_Ebcm_gsgs_cm90_cs->Fill(Ebeam_cm);
                         }
 #ifdef vertex_depth
                         h_verz_gsgs_index[vindex] -> Fill(vtz);
@@ -1401,17 +1410,10 @@ void c12_12c12c_ana_76matm_vertcorre(){
       sig_E_90[2].push_back(err_sigm);
    }
 
+#endif
+
    TGraphErrors *sigma_Ebcm_gsgs_cm90 =
       new TGraphErrors(sig_E_90[0].size(), sig_E_90[0].data(), sig_E_90[1].data(), nullptr, sig_E_90[2].data());
-
-   TGraphErrors *hist_temp = (TGraphErrors*) sigma_Ebcm_gsgs_cm90->Clone("hist_temp");
-
-#endif
-   // need to delete from here
-   std::cout << std::string(70, ' ') << "\r" << std::endl;
-   std::cout << "Need to upgrade the calculation code of cross-section." << std::endl << std::endl;
-   // Change the method of calculation to use TH2F hist
-   // to here
 
    std::cout << "Finished read data. Starting drawing histograms." << std::string(30, ' ') << std::endl;
    // Draw histograms in TCanvas.
@@ -2819,8 +2821,27 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_Ebcm_theta_all_gsgs_rebin->SetMinimum(1);
    h_Ebcm_theta_all_gsgs_rebin->Draw("colz");
 
+   //   TCanvas *c53 = new TCanvas("c53", "c53", 1250, 1000);
    TCanvas *c53 = new TCanvas("c53", "c53");
    c53->cd();
+   c53->SetLeftMargin(0.1);
+   c53->SetRightMargin(0.14);
+   //   c53->SetTopMargin(0.08);
+   c53->SetBottomMargin(0.1);
+   h_cross_gsgs->SetDirectory(0);
+   h_cross_gsgs->SetStats(0);
+   h_cross_gsgs->SetTitle("Cross-section matrix (gsgs)");
+   h_cross_gsgs->GetXaxis()->SetTitle("reaction energy E_{c.m.} [MeV]");
+   h_cross_gsgs->GetYaxis()->SetTitle("#theta_{c.m.} [deg]");
+   h_cross_gsgs->GetZaxis()->SetTitle("rough cross-section d#sigma/d#Omega [mb/sr]");
+   gPad->SetLogz();
+   h_cross_gsgs->SetMinimum(1e-2);
+   h_cross_gsgs->SetMaximum(1e1);
+   h_cross_gsgs->GetXaxis()->SetTitleOffset(1.2);
+   h_cross_gsgs->Draw("colz");
+
+   TCanvas *c54 = new TCanvas("c54", "c54");
+   c54->cd();
    sigma_Ebcm_gsgs_cm90->SetMarkerStyle(20);
    sigma_Ebcm_gsgs_cm90->SetMarkerSize(1.2);
    sigma_Ebcm_gsgs_cm90->SetMarkerColor(kBlue);
@@ -2846,41 +2867,11 @@ void c12_12c12c_ana_76matm_vertcorre(){
    leg1->AddEntry(emlin_90, "H.Emling et.al", "PL");
    //   leg1->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
    leg1->Draw("same");
-   c53->Update();
-   //   c53->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90.pdf"));
-
-   TCanvas *c54 = new TCanvas("c54", "c54");
-   c54->cd();
-   hist_temp->SetMarkerStyle(20);
-   hist_temp->SetMarkerSize(1.2);
-   hist_temp->SetMarkerColor(kBlue);
-   hist_temp->SetLineColor(kBlue);
-   hist_temp->SetTitle("Excitation function of cross-section at 90 deg");
-   hist_temp->GetXaxis()->SetTitle("Reaction energy (c.m.) [MeV]");
-   hist_temp->GetYaxis()->SetTitle("rough d#sigma/d#Omega [mb/sr]");
-   hist_temp->GetXaxis()->SetLimits(0, 35);
-   //   hist_temp->GetYaxis()->SetRangeUser(1e-2, 1e+2);
-   hist_temp->Draw("APL");
-   reill_90->Draw("PL same");
-   emlin_90->Draw("PL same");
-   //   wiela_gsgs_90->Draw("PL same");
-   //   gPad->SetLogy();
-
-   TLegend *leg2 = new TLegend(0.68, 0.70, 0.90, 0.90);
-   leg2->SetTextFont(42);
-   leg2->SetTextSize(0.035);
-   leg2->SetFillStyle(0);
-   leg2->SetBorderSize(1);
-   leg2->AddEntry(sigma_Ebcm_gsgs_cm90, "This work", "PL");
-   leg2->AddEntry(reill_90, "W.Reilly et.al", "PL");
-   leg2->AddEntry(emlin_90, "H.Emling et.al", "PL");
-   //   leg2->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
-   leg2->Draw("same");
    c54->Update();
    //   c54->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90.pdf"));
 
 #endif
-
+/*
    TCanvas *c60 = new TCanvas("c60", "c60");
    c60->cd();
    h_dif_thetalab_gsgs->SetDirectory(0);
@@ -2897,6 +2888,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_ave_philab_gsgs_Ere->SetTitle(Form("average of Phi_lab (gsgs, Ere > 30 MeV)"));
    h_ave_philab_gsgs_Ere->GetXaxis()->SetTitle("ave_phi [deg]");
    h_ave_philab_gsgs_Ere->Draw("");
+*/
 
    // Saving histograms in a .root file ...
    Results->cd();
@@ -3030,7 +3022,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_Ebcm_gsgs_cm70->Write();
    h_Ebcm_gsgs_cm80->Write();
    h_Ebcm_gsgs_cm90->Write();
-   h_Ebcm_gsgs_cm90_cs->Write();
    h_Ebcm_DeltaE_gsgs_cm90->Write();
 
    h_Ebcm_theta_gsgs->Write();
@@ -3043,6 +3034,11 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_dE_exex->Write();
 
    // Others ...
+
+#ifdef rough_cross
+   h_cross_gsgs->Write();
+
+#endif
 
 #ifdef vertex_depth
    for(Int_t i = 0; i < n_group; i++){

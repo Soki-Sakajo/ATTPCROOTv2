@@ -3,7 +3,7 @@
 //#define nom_check
 //#define kine_comp //compare kinematics with bragg curve fits or not.
 //#define states_check //when this is on, states_phi_check is　"automatically" on.
-#define states_phi_check
+//#define states_phi_check
 //#define gsgs_check
 //#define vertex_depth
 #define rough_cross
@@ -40,7 +40,7 @@ TGraph* read_crosssection(TString crossFile);
 TGraph* read_crosssection_lab(TString crossFile);
 TH2F* Rebin2DCentering(TH2F *h, Double_t dx, Double_t dy, const char *name, Double_t x_cen, Double_t y_cen);
 
-void c12_12c12c_ana_76matm_vertcorre(){
+void check_12c12c_cs_76matm_vertcorre(){
    //copy from kine.C 2026/05/06 12:20
 
    //set timer
@@ -107,7 +107,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    const Double_t w_theta = 0.1;
    const Int_t nE = std::lround(Emax/w_E);
    const Int_t nTheta = std::lround(180/w_theta);
-   const Double_t re_dE = dE/2; // for Rebin of x
+   const Double_t re_dE = dE; // for Rebin of x
    const Double_t re_dtheta = 8; // for Rebin of y
 
    bool kine_comp_b = false;
@@ -347,8 +347,8 @@ void c12_12c12c_ana_76matm_vertcorre(){
    f_Ebeam->SetParameters(Ebeam_para[0], Ebeam_para[1], Ebeam_para[2], Ebeam_para[3], Ebeam_para[4], Ebeam_para[5]);
 
    vertz_para = cal_vertz_para(lise_data);
-   TF1 *f_vertz = new TF1("f_vertz", "[1]+[2]*([0]-x)+[3]*([0]-x)^2+[4]*([0]-x)^3+[5]*([0]-x)^4+[6]*([0]-x)^5", 0, 1000);
-   f_vertz->SetParameters(vertz_para[0], vertz_para[1], vertz_para[2], vertz_para[3], vertz_para[4], vertz_para[5], vertz_para[6]);
+   TF1 *f_vertz = new TF1("f_vertz", "([0]-x)*([1]+[2]*x+[3]*x^2+[4]*x^3+[5]*x^4)", 0, 80);
+   f_vertz->SetParameters(vertz_para[0], vertz_para[1], vertz_para[2], vertz_para[3], vertz_para[4], vertz_para[5]);
 
    // Characteristic definitions
    bool tracks_vertex = false;
@@ -2990,6 +2990,38 @@ void c12_12c12c_ana_76matm_vertcorre(){
    c54->Update();
    //   c54->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_error.pdf"));
 
+   TCanvas *c55 = new TCanvas("c55", "c55");
+   c55->cd();
+   c55->SetLeftMargin(0.1);
+   c55->SetRightMargin(0.14);
+   //   c55->SetTopMargin(0.08);
+   c55->SetBottomMargin(0.1);
+   h_cross_gsgs->SetDirectory(0);
+   h_cross_gsgs->SetStats(0);
+   h_cross_gsgs->SetTitle("Cross-section matrix (gsgs)");
+   h_cross_gsgs->GetXaxis()->SetTitle("reaction energy E_{c.m.} [MeV]");
+   h_cross_gsgs->GetYaxis()->SetTitle("#theta_{c.m.} [deg]");
+   h_cross_gsgs->GetZaxis()->SetTitle("rough d#sigma/d#Omega [mb/sr]");
+   h_cross_gsgs->GetXaxis()->SetTitleOffset(1.2);
+   h_cross_gsgs->Draw("colz");
+
+   TCanvas *c56 = new TCanvas("c56", "c56");
+   c56->cd();
+   c56->SetLeftMargin(0.1);
+   c56->SetRightMargin(0.14);
+   //   c56->SetTopMargin(0.08);
+   c56->SetBottomMargin(0.1);
+   h_cross_gsgs->SetDirectory(0);
+   h_cross_gsgs->SetStats(0);
+   h_cross_gsgs->SetTitle("Cross-section matrix (gsgs)");
+   h_cross_gsgs->GetXaxis()->SetTitle("reaction energy E_{c.m.} [MeV]");
+   h_cross_gsgs->GetYaxis()->SetTitle("#theta_{c.m.} [deg]");
+   h_cross_gsgs->GetZaxis()->SetTitle("rough d#sigma/d#Omega [mb/sr]");
+   gPad->SetLogz();
+   h_cross_gsgs->SetMinimum(1e-2);
+   h_cross_gsgs->SetMaximum(1e2);
+   h_cross_gsgs->GetXaxis()->SetTitleOffset(1.2);
+   h_cross_gsgs->Draw("colz");
 
 #endif
 
