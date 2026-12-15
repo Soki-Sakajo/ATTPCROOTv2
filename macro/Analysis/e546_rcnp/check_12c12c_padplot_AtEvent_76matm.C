@@ -16,6 +16,11 @@
 #include "TH2Poly.h"
 #include "Math/Point3D.h"
 
+std::vector<Double_t> cal_Ebeam_para(vector<pair<Double_t, Double_t>> lise_data);
+Double_t est_Ebeam(std::vector<Double_t> &Ebeam_para, Double_t vertz);
+std::vector<Double_t> cal_vertz_para(vector<pair<Double_t, Double_t>> lise_data);
+Double_t est_vertz(std::vector<Double_t> &vertz_para, Double_t Ebeam);
+
 void check_12c12c_padplot_AtEvent_76matm(){
    //copy from kine.C 2026/05/06 12:20
 
@@ -62,7 +67,7 @@ void check_12c12c_padplot_AtEvent_76matm(){
    std::vector<Double_t> Ebeam_para(0);
    std::vector<Double_t> vertz_para(0);
 
-   TString f_Re = TString::Format("data2/c12_12c12c/check_padplot_results_76matm_run%d-run%d_vd%.2f.root", run_start, run_end, vd_val);
+   TString f_Re = TString::Format("data2/c12_12c12c/check_padplot_results_AtEvent_76matm_run%d-run%d_vd%.2f.root", run_start, run_end, vd_val);
    TFile * Results = new TFile(f_Re,"recreate");
 
    FairRunAna *run = new FairRunAna(); // Forcing a dummy run
@@ -168,6 +173,21 @@ void check_12c12c_padplot_AtEvent_76matm(){
 
    gROOT->ProcessLine(".x ./cut_files/theta_theta_12c_ex-ex.C");
    TCutG *theta_exex = (TCutG*) gROOT->FindObject("theta_theta_ex-ex");
+
+   //  69.5 MeV injection energy to ATTPC
+   vector<pair<Double_t, Double_t>> lise_data={
+         {0, 69.500}, {50, 66.899}, {100, 64.228}, {150, 61.468}, {200, 58.618}, {250, 55.662}, {300, 52.594},
+         {350, 49.391},{400, 46.046},{450, 42.514}, {500, 38.797}, {550, 34.822},{600, 30.545}, {650, 25.892},
+         {700, 20.728}, {750, 14.821}, {800, 7.705}, {840, 0.723}, {848, 0.028}
+   };
+
+   Ebeam_para = cal_Ebeam_para(lise_data);
+   TF1 *f_Ebeam = new TF1("f_Ebeam", "[0]+[1]*x+[2]*x^2+[3]*x^3+[4]*x^4+[5]*x^5", 0, 1000);
+   f_Ebeam->SetParameters(Ebeam_para[0], Ebeam_para[1], Ebeam_para[2], Ebeam_para[3], Ebeam_para[4], Ebeam_para[5]);
+
+   vertz_para = cal_vertz_para(lise_data);
+   TF1 *f_vertz = new TF1("f_vertz", "[1]+[2]*([0]-x)+[3]*([0]-x)^2+[4]*([0]-x)^3+[5]*([0]-x)^4+[6]*([0]-x)^5", 0, 1000);
+   f_vertz->SetParameters(vertz_para[0], vertz_para[1], vertz_para[2], vertz_para[3], vertz_para[4], vertz_para[5], vertz_para[6]);
 
    // Characteristic definitions
    bool tracks_vertex = false;
@@ -397,7 +417,7 @@ void check_12c12c_padplot_AtEvent_76matm(){
             auto braggCurvePairs = track.GetBraggCurveValues();
             auto &hits = track.GetHitArray();
             auto braggCurve = track.GetBraggCurve();
-            if(braggCurve.RangeValues.size() > 0){
+            if (braggCurve.RangeValues.size() > 0){
                track_braggd[itrack] = true;
                //               std::cout << "test! run:" << runNum << ", event:"<< i << ", track:" << itrack << ", check_bragg == true !!"<< std::endl;
             }
@@ -414,16 +434,16 @@ void check_12c12c_padplot_AtEvent_76matm(){
             track_lastz = lastPoint.Z();
             rad = TMath::Sqrt(track_lastx * track_lastx + track_lasty * track_lasty);
 
-            if(track_braggd[itrack]){
+            if (track_braggd[itrack]){
                vertx[itrack] = braggCurve.vertexX;
                verty[itrack] = braggCurve.vertexY;
                vertz[itrack] = 1000.0 - braggCurve.vertexZ;
-               if(abs(vertx[itrack]) < 1e-6 && abs(verty[itrack]) < 1e-6 && abs(vertz[itrack] + 999 ) < 1e-6 ){
+               if (abs(vertx[itrack]) < 1e-6 && abs(verty[itrack]) < 1e-6 && abs(vertz[itrack] + 999 ) < 1e-6 ){
                   nbrain ++;
                   std::cout << " Something wrong with vertex! run:" << runNum << ", event;" << i << ", itracks:" << itrack 
                         << ", vetex: (" << vertx[itrack] << ", " << verty[itrack] << ", " << vertz[itrack] << ")"  << std::endl;
                }
-               if(abs(vtx) < 1e-6 && abs(vty) < 1e-6 && abs(vtz) < 1e-6){
+               if (abs(vtx) < 1e-6 && abs(vty) < 1e-6 && abs(vtz) < 1e-6){
                   nbragg ++;
                   vtx = vertx[itrack];
                   vty = verty[itrack];
@@ -438,7 +458,7 @@ void check_12c12c_padplot_AtEvent_76matm(){
                   std::cout << " Multiple vertices in one run! run:" << runNum << ", event;" << i << ", track:" << itrack << std::endl;
                }
                /*
-               if(ntrack > 3){
+               if (ntrack > 3){
                   std::cout << "test! run:" << runNum << ", event:"<< i << ", track:" << itrack 
                   << ", vertex: (" << vertx[itrack] <<",  " << verty[itrack] << ", " << vertz[itrack] << " )"<< std::endl;
                }
@@ -467,7 +487,7 @@ void check_12c12c_padplot_AtEvent_76matm(){
                r_tem = rad;
             }
             track_r[itrack] = r_tem;
-            if(track_r[itrack] > r_max){
+            if (track_r[itrack] > r_max){
                r_max = track_r[itrack];
             }
 
@@ -511,27 +531,27 @@ void check_12c12c_padplot_AtEvent_76matm(){
          n_bragg_true = std::count(track_braggd.begin(), track_braggd.end(), true);
          n_bragg_false = std::count(track_braggd.begin(), track_braggd.end(), false);
 
-         if(ntrack != nbragg + nbrain + nbrano){
+         if (ntrack != nbragg + nbrain + nbrano){
             std::cout << " Something wrong with vertex! run:" << runNum << ", event;" << i << ", ntracks:" << ntrack 
                      << ", nbragg:" << nbragg << ", nbrain:" << nbrain << ", nbrano:" << nbrano << std::endl;
          }
-         if(nbragg != n_bragg_true){
+         if (nbragg != n_bragg_true){
             std::cout << " Something wrong with vertex! run:" << runNum << ", event;" << i << ", ntracks:" << ntrack 
                      << ", nbragg:" << nbragg << ", nbrain:" << nbrain << ", nbrano:" << nbrano << std::endl;
          }
 
-         if(ntrack == n_bragg_true){
+         if (ntrack == n_bragg_true){
             // all true
             tracks_vertex = true;
          }
-         else if(ntrack == n_bragg_false){
+         else if (ntrack == n_bragg_false){
             // all false
          }
-         else{
+         else {
             // mixed
             tracks_vertex = true;
          }
-         if(tracks_vertex){
+         if (tracks_vertex){
             itrack = 0;
             for(auto &track: tracks){
                auto *pattern = track.GetPattern();
@@ -563,7 +583,7 @@ void check_12c12c_padplot_AtEvent_76matm(){
                std::cout << "  run:" << runNum << ", event;" << i << ", ntracks:" << ntrack << ", itrack:" << itrack << std::endl;
             }
          }
-         if(abs(abs(track_phi[0] - track_phi[1]) - 180) < del_phi){
+         if (abs(abs(track_phi[0] - track_phi[1]) - 180) < del_phi){
             // pid
             for (Int_t k = 0; k < ntrack; k++){
                if (cut12c->IsInside(track_range[k], track_charge[k])) {
@@ -576,11 +596,14 @@ void check_12c12c_padplot_AtEvent_76matm(){
                if (track_12c[0] && track_12c[1]){
                   fillPad(pad_12c12c);
                   n_12c12c ++;
-                  if(tracks_vertex){
+                  if (tracks_vertex){
+                     Ebeam = est_Ebeam(Ebeam_para, vtz);
+                     SumkineE = vertex_KinE[0] + vertex_KinE[1];
+                     DeltaE = Ebeam - SumkineE;
                      fillPad(pad_12c12c_ver);
                   }
                   if (DeltaE > -2.0 && DeltaE <= 2.25){
-                     if(tracks_vertex){
+                     if (tracks_vertex){
                         fillPad(pad_gsgs);
                         /*
                         if ((track_theta[0] > 23 && track_theta[0] < 27) || (track_theta[1] > 23 && track_theta[1] < 27)){
@@ -599,18 +622,18 @@ void check_12c12c_padplot_AtEvent_76matm(){
                   } 
                   else if (DeltaE > 2.25 && DeltaE <= 7.00){
                      //gsex
-                     if(tracks_vertex){
+                     if (tracks_vertex){
                      }
                   }
                   else if (DeltaE > 7.00 && DeltaE < 13.00){
                      //exex
-                     if(tracks_vertex){
+                     if (tracks_vertex){
                      }
                   }
                }
             }
          }
-         if(i%500==0){
+         if (i%500==0){
             std::cout << "Reading files: " << nruns << "/" << runNums.size() << "; run: " << runNum << ", events: " << nUnpackEvents 
                         << ". Filling data: " << 100*i/nUnpackEvents << " %!" << std::string(10, ' ') << "\r" << std::flush;
          }
@@ -817,4 +840,160 @@ void check_12c12c_padplot_AtEvent_76matm(){
    std::cout << std::endl;
    std::cout << " Real time: " << rtime << " s, CPU time: " << ctime << " s" << std::endl << std::endl;
 
+}
+
+std::vector<Double_t> cal_Ebeam_para(vector<pair<Double_t, Double_t>> lise_data){
+
+   Int_t n_data = lise_data.size();
+   std::vector<std::vector<Double_t>> Ebeam(2, std::vector<Double_t>(n_data, 0));
+   for (Int_t i = 0; i < n_data; i++){
+      Ebeam.at(0).at(i) = lise_data[i].first;
+      Ebeam.at(1).at(i) = lise_data[i].second;
+   }
+   TGraph *h_Ebeam_est = new TGraph(n_data, Ebeam.at(0).data(), Ebeam.at(1).data());
+   TF1 *f1 = new TF1("f1", "[0]+[1]*x+[2]*x^2+[3]*x^3+[4]*x^4+[5]*x^5", 0, 1000);
+
+   f1->FixParameter(0, Ebeam.at(1).at(0));
+   h_Ebeam_est->Fit(f1, "QRN", "", 0, Ebeam.at(0).at(n_data - 1));
+
+   TCanvas *c_Ebeam = new TCanvas("c_Ebeam", "c_Ebeam");
+   h_Ebeam_est->SetMarkerStyle(20);
+   h_Ebeam_est->SetMarkerSize(1.2);
+   h_Ebeam_est->SetMarkerColor(kBlue);
+   h_Ebeam_est->SetLineColor(kRed);
+   h_Ebeam_est->SetTitle("Beam energy vs Depth");
+   h_Ebeam_est->GetXaxis()->SetTitle("Depth [mm]");
+   h_Ebeam_est->GetYaxis()->SetTitle("beam energy [MeV]");
+   h_Ebeam_est->GetXaxis()->SetLimits(0, 1000);
+   h_Ebeam_est->Draw("AP");
+   f1->SetNpx(1000);
+   f1->SetLineColor(kBlack);
+   f1->Draw("P same");
+
+   Double_t a = f1->GetParameter(0);
+   Double_t b = f1->GetParameter(1);
+   Double_t c = f1->GetParameter(2);
+   Double_t d = f1->GetParameter(3);
+   Double_t e = f1->GetParameter(4);
+   Double_t f = f1->GetParameter(5);
+   std::vector<Double_t> Ebeam_para;
+   Ebeam_para.push_back(a);
+   Ebeam_para.push_back(b);
+   Ebeam_para.push_back(c);
+   Ebeam_para.push_back(d);
+   Ebeam_para.push_back(e);
+   Ebeam_para.push_back(f);
+
+   std::cout << std::setprecision(4) << std::endl;
+   std::cout << "Set estimation of beam energy." << std::endl;
+   std::cout << "  function: a + b * x + c * x^2 + d * x^3 + e * x^4 + f * x^5" << std::endl;
+   std::cout << "  a:" << a << ", b:" << b << ", c:" << c << ", d:" << d << ", e:" << e << ", f:" << f << std::endl;
+
+   return Ebeam_para;
+}
+
+Double_t est_Ebeam(std::vector<Double_t> &Ebeam_para, Double_t vertz){
+
+   Double_t Ebeam = -1;
+   if (Ebeam_para.size() != 6){
+      std::cout << "Error: Ebeam_para should have 6 parameters. Current size: " << Ebeam_para.size() << std::endl;
+      return -1;
+   }
+   else {
+      Double_t a = Ebeam_para[0];
+      Double_t b = Ebeam_para[1];
+      Double_t c = Ebeam_para[2];
+      Double_t d = Ebeam_para[3];
+      Double_t e = Ebeam_para[4];
+      Double_t f = Ebeam_para[5];
+      Ebeam = a + b * vertz + c * pow(vertz, 2) + d * pow(vertz, 3) + e * pow(vertz, 4) + f * pow(vertz, 5);
+   }
+
+   return Ebeam;
+}
+
+std::vector<Double_t> cal_vertz_para(vector<pair<Double_t, Double_t>> lise_data){
+
+   Int_t n_data = lise_data.size();
+   std::vector<std::vector<Double_t>> vertz(2, std::vector<Double_t>(n_data, 0));
+   for (Int_t i = 0; i < n_data; i++){
+      vertz.at(0).at(i) = lise_data[i].second;
+      vertz.at(1).at(i) = lise_data[i].first;
+   }
+   TGraph *h_vertz_est = new TGraph(n_data, vertz.at(0).data(), vertz.at(1).data());
+   TF1 *f1 = new TF1("f1", "([0]-x)*([1]+[2]*x+[3]*x^2+[4]*x^3+[5]*x^4)", 0, 80);
+
+   f1->FixParameter(0, vertz.at(0).at(0));
+   h_vertz_est->Fit(f1, "QRN", "", 0, vertz.at(0).at(0));
+
+   TCanvas *c_vertz = new TCanvas("c_vertz", "c_vertz");
+   h_vertz_est->SetMarkerStyle(20);
+   h_vertz_est->SetMarkerSize(1.2);
+   h_vertz_est->SetMarkerColor(kBlue);
+   h_vertz_est->SetLineColor(kRed);
+   h_vertz_est->SetTitle("Beam energy vs Depth");
+   h_vertz_est->GetXaxis()->SetTitle("beam energy [MeV]");
+   h_vertz_est->GetYaxis()->SetTitle("Depth [mm]");
+   h_vertz_est->GetXaxis()->SetLimits(0, 80);
+   h_vertz_est->Draw("AP");
+   f1->SetNpx(1000);
+   f1->SetLineColor(kBlack);
+   f1->Draw("P same");
+
+   Double_t q = f1->GetParameter(0);
+   Double_t a = f1->GetParameter(1);
+   Double_t b = f1->GetParameter(2);
+   Double_t c = f1->GetParameter(3);
+   Double_t d = f1->GetParameter(4);
+   Double_t e = f1->GetParameter(5);
+   //   Double_t f = f1->GetParameter(6);
+   std::vector<Double_t> vertz_para;
+   vertz_para.push_back(q);
+   vertz_para.push_back(a);
+   vertz_para.push_back(b);
+   vertz_para.push_back(c);
+   vertz_para.push_back(d);
+   vertz_para.push_back(e);
+   //   vertz_para.push_back(f);
+
+   std::cout << std::setprecision(4) << std::endl;
+   std::cout << "Set estimation of vertex z." << std::endl;
+   std::cout << "  function: (q-x) * (a + b * x + c * x^2 + d * x^3 + e * x^4)" << std::endl;
+   std::cout << "  q:" << q << ", a:" << a << ", b:" << b << ", c:" << c << ", d:" << d << ", e:" << e << std::endl;
+
+   return vertz_para;
+}
+
+Double_t est_vertz(std::vector<Double_t> &vertz_para, Double_t Ebeam){
+
+   Double_t vertz = -1;
+   if (vertz_para.size() != 6){
+   //   if (vertz_para.size() != 7){
+      std::cout << "Error: vertz_para should have 7 parameters. Current size: " << vertz_para.size() << std::endl;
+      return -1;
+   }
+   else {
+      Double_t q = vertz_para[0];
+      Double_t a = vertz_para[1];
+      Double_t b = vertz_para[2];
+      Double_t c = vertz_para[3];
+      Double_t d = vertz_para[4];
+      Double_t e = vertz_para[5];
+      //      Double_t f = vertz_para[6];
+      vertz = (q - Ebeam) * (a + b * Ebeam + c * pow(Ebeam, 2) + d * pow(Ebeam, 3) + e * pow(Ebeam, 4));
+   }
+
+   return vertz;
+}
+
+Double_t cal_rho(Double_t Pmatm){
+
+   const Int_t N_rate1 = 4;         // (number of scatterd particle)/molecular
+   const Double_t T = 300;          // K; thermodynamic temparature
+   const Double_t P = Pmatm * 1e-3; // atm; gas pressure
+   const Double_t k_b = 1.38065e-23;// J/K ; Bolzman constant
+   const Double_t atmtoPa = 101325; // Pa
+   Double_t rho = P * atmtoPa * N_rate1 * 1e-34 / (k_b * T);
+
+   return rho;
 }

@@ -3,10 +3,10 @@
 //#define nom_check
 //#define kine_comp //compare kinematics with bragg curve fits or not.
 //#define states_check //when this is on, states_phi_check is　"automatically" on.
-#define states_phi_check
+//#define states_phi_check
 //#define gsgs_check
 //#define vertex_depth
-//#define rough_cross
+#define rough_cross
 
 #include <cmath>
 #include <utility>
@@ -99,14 +99,14 @@ void c12_12c12c_ana_76matm_vertcorre(){
    const Int_t Ebin = 40;
    const Int_t hEbin = Ebin * 10;
    const Double_t dE = (double)(Emax) / Ebin;
-   std::vector<std::vector<Double_t>> sig_E(3, std::vector<Double_t>(0));
+   std::vector<std::vector<Double_t>> sig_E_90(3, std::vector<Double_t>(0));
 
    //  Set energy and angle 2D plot
    const Double_t w_E = 0.01;
    const Double_t w_theta = 0.1;
    const Int_t nE = std::lround(Emax/w_E);
    const Int_t nTheta = std::lround(180/w_theta);
-   const Double_t re_dE = dE; // for Rebin of x
+   const Double_t re_dE = dE/2; // for Rebin of x
    const Double_t re_dtheta = 8; // for Rebin of y
 
    bool kine_comp_b = false;
@@ -784,7 +784,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
             auto braggCurvePairs = track.GetBraggCurveValues();
             auto &hits = track.GetHitArray();
             auto braggCurve = track.GetBraggCurve();
-            if(braggCurve.RangeValues.size() > 0){
+            if (braggCurve.RangeValues.size() > 0){
                track_braggd[itrack] = true;
                //               std::cout << "test! run:" << runNum << ", event:"<< i << ", track:" << itrack << ", check_bragg == true !!"<< std::endl;
             }
@@ -801,16 +801,16 @@ void c12_12c12c_ana_76matm_vertcorre(){
             track_lastz = lastPoint.Z();
             rad = TMath::Sqrt(track_lastx * track_lastx + track_lasty * track_lasty);
 
-            if(track_braggd[itrack]){
+            if (track_braggd[itrack]){
                vertx[itrack] = braggCurve.vertexX;
                verty[itrack] = braggCurve.vertexY;
                vertz[itrack] = 1000.0 - braggCurve.vertexZ;
-               if(abs(vertx[itrack]) < 1e-6 && abs(verty[itrack]) < 1e-6 && abs(vertz[itrack] + 999 ) < 1e-6 ){
+               if (abs(vertx[itrack]) < 1e-6 && abs(verty[itrack]) < 1e-6 && abs(vertz[itrack] + 999 ) < 1e-6 ){
                   nbrain ++;
                   std::cout << " Something wrong with vertex! run:" << runNum << ", event;" << i << ", itracks:" << itrack 
                         << ", vetex: (" << vertx[itrack] << ", " << verty[itrack] << ", " << vertz[itrack] << ")"  << std::endl;
                }
-               if(abs(vtx) < 1e-6 && abs(vty) < 1e-6 && abs(vtz) < 1e-6){
+               if (abs(vtx) < 1e-6 && abs(vty) < 1e-6 && abs(vtz) < 1e-6){
                   nbragg ++;
                   vtx = vertx[itrack];
                   vty = verty[itrack];
@@ -825,7 +825,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                   std::cout << " Multiple vertices in one run! run:" << runNum << ", event;" << i << ", track:" << itrack << std::endl;
                }
                /*
-               if(ntrack > 3){
+               if (ntrack > 3){
                   std::cout << "test! run:" << runNum << ", event:"<< i << ", track:" << itrack 
                   << ", vertex: (" << vertx[itrack] <<",  " << verty[itrack] << ", " << vertz[itrack] << " )"<< std::endl;
                }
@@ -854,7 +854,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                r_tem = rad;
             }
             track_r[itrack] = r_tem;
-            if(track_r[itrack] > r_max){
+            if (track_r[itrack] > r_max){
                r_max = track_r[itrack];
             }
 
@@ -972,23 +972,23 @@ void c12_12c12c_ana_76matm_vertcorre(){
          n_bragg_true = std::count(track_braggd.begin(), track_braggd.end(), true);
          n_bragg_false = std::count(track_braggd.begin(), track_braggd.end(), false);
 
-         if(ntrack != nbragg + nbrain + nbrano){
+         if (ntrack != nbragg + nbrain + nbrano){
             std::cout << " Something wrong with vertex! run:" << runNum << ", event;" << i << ", ntracks:" << ntrack 
                      << ", nbragg:" << nbragg << ", nbrain:" << nbrain << ", nbrano:" << nbrano << std::endl;
          }
-         if(nbragg != n_bragg_true){
+         if (nbragg != n_bragg_true){
             std::cout << " Something wrong with vertex! run:" << runNum << ", event;" << i << ", ntracks:" << ntrack 
                      << ", nbragg:" << nbragg << ", nbrain:" << nbrain << ", nbrano:" << nbrano << std::endl;
          }
 
-         if(ntrack == n_bragg_true){
+         if (ntrack == n_bragg_true){
             // all true
             tracks_vertex = true;
          }
-         else if(ntrack == n_bragg_false){
+         else if (ntrack == n_bragg_false){
             // all false
          }
-         else{
+         else {
             // mixed
             tracks_vertex = true;
             /*
@@ -996,7 +996,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                << ", ntracks:" << ntrack << ", nbragg:" << nbragg << ", nbrain:" << nbrain << ", nbrano:" << nbrano << std::endl;
             */
          }
-         if(vtz >= 0 && vtz < verz_h){
+         if (vtz >= 0 && vtz < verz_h){
             vindex = int (vtz/100.0);
          }
          else {
@@ -1004,14 +1004,14 @@ void c12_12c12c_ana_76matm_vertcorre(){
          }
 
          h_rmax->Fill(r_max);
-         if(r_tri > r_max && r_max > 0){
+         if (r_tri > r_max && r_max > 0){
             r_tri = r_max;
          }
-         if(r_max > max_r_max){
+         if (r_max > max_r_max){
             max_r_max = r_max;
          }
 
-         if(tracks_vertex){
+         if (tracks_vertex){
             itrack = 0;
             for(auto &track: tracks){
                auto *pattern = track.GetPattern();
@@ -1056,7 +1056,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                std::cout << "  run:" << runNum << ", event;" << i << ", ntracks:" << ntrack << ", itrack:" << itrack << std::endl;
             }
          }
-         if(abs(abs(track_phi[0] - track_phi[1]) - 180) < del_phi){
+         if (abs(abs(track_phi[0] - track_phi[1]) - 180) < del_phi){
             // pid
             for (Int_t k = 0; k < ntrack; k++){
                if (cut12c->IsInside(track_range[k], track_charge[k])) {
@@ -1089,22 +1089,22 @@ void c12_12c12c_ana_76matm_vertcorre(){
                   h_ave_philab_12c12c->Fill(ave_phi);
                   h_dif_philab_12c12c->Fill(dif_phi);
                   h_rmax_12c->Fill(r_max);
-                  if(r_tri_12c > r_max && r_max > 0){
+                  if (r_tri_12c > r_max && r_max > 0){
                      r_tri_12c = r_max;
                   }
-                  if(r_max > max_r_max_12c){
+                  if (r_max > max_r_max_12c){
                      max_r_max_12c = r_max;
                   }
-                  if(track_theta[0] <= track_theta[1]){
+                  if (track_theta[0] <= track_theta[1]){
                      theta_sma = track_theta[0];
                      theta_big = track_theta[1];
                   }
-                  else if(track_theta[1] < track_theta[0]){
+                  else if (track_theta[1] < track_theta[0]){
                      theta_sma = track_theta[1];
                      theta_big = track_theta[0];
                   }
                   n_12c12c ++;
-                  if(tracks_vertex){
+                  if (tracks_vertex){
                      h_verxy_cut12c_ela -> Fill(vtx, vty);
                      h_verz_cut12c_ela -> Fill(vtz);
                      Ebeam = est_Ebeam(Ebeam_para, vtz);
@@ -1137,7 +1137,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_sumkine_kineE_gsgs->Fill(SumkineE, vertex_KinE[0]);
                         h_sumkine_kineE_gsgs->Fill(SumkineE, vertex_KinE[1]);
                      }
-                     if(tracks_vertex){
+                     if (tracks_vertex){
                         h_sum_theta_gsgs -> Fill(sum_theta);
                         h_verz_gsgs->Fill(vtz);
                         h_verxy_gsgs->Fill(vtx, vty);
@@ -1163,10 +1163,10 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_Ebcm_theta2_gsgs->Fill(Ebeam_cm, track_theta[1]*2);
                         h_Ebcm_theta_all_gsgs->Fill(Ebeam_cm, track_theta[0]*2);
                         h_Ebcm_theta_all_gsgs->Fill(Ebeam_cm, track_theta[1]*2);
-                        if(Ebeam_cm > 30 ){
+                        if (Ebeam_cm > 30 ){
                            h_ave_philab_gsgs_Ere->Fill(ave_phi);
                         }
-                        if(!kine_comp_b){
+                        if (!kine_comp_b){
                            h_sumkine_verz_gsgs->Fill(vtz, SumkineE);
                            h_sumkine_Ebeam_gsgs->Fill(Ebeam, SumkineE);
                         }
@@ -1234,7 +1234,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                      h_kineE_thetalab_gsex -> Fill(track_theta[0], vertex_KinE[0]);
                      h_kineE_thetalab_gsex -> Fill(track_theta[1], vertex_KinE[1]);
                      //                     h_thetalab_thetalab_gsex -> Fill(track_theta[0], track_theta[1]);
-                     if(tracks_vertex){
+                     if (tracks_vertex){
                         h_verxy_gsex -> Fill(vtx, vty);
                         h_verz_gsex -> Fill(vtz);
                         h_thetalab_thetalab_gsex -> Fill(track_theta[0], track_theta[1]);
@@ -1264,7 +1264,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                      h_kineE_thetalab_exex -> Fill(track_theta[0], vertex_KinE[0]);
                      h_kineE_thetalab_exex -> Fill(track_theta[1], vertex_KinE[1]);            
                      //                     h_thetalab_thetalab_exex -> Fill(track_theta[0], track_theta[1]);
-                     if(tracks_vertex){
+                     if (tracks_vertex){
                         h_verxy_exex -> Fill(vtx, vty);
                         h_verz_exex -> Fill(vtz);
                         h_thetalab_thetalab_exex -> Fill(track_theta[0], track_theta[1]);
@@ -1289,7 +1289,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                }
             }
          }
-         if(i%500==0){
+         if (i%500==0){
             std::cout << "Reading files: " << nruns << "/" << runNums.size() << "; run: " << runNum << ", events: " << nUnpackEvents 
                         << ". Filling data: " << 100*i/nUnpackEvents << " %!" << std::string(10, ' ') << "\r" << std::flush;
          }
@@ -1312,151 +1312,82 @@ void c12_12c12c_ana_76matm_vertcorre(){
 
 #ifdef rough_cross
    std::cout << "Starting cross-section calculation." << std::string(10, ' ') << "\r" << std::flush;
-   const Double_t theta_min = 43.0 * 2 * TMath::DegToRad();
-   const Double_t theta_max = 47.0 * 2 * TMath::DegToRad();
-   const Double_t domega = 2 * TMath::Pi() * (std::cos(theta_min) - std::cos(theta_max));
-   //   std::cout << std::setprecision(4) << "debug: for cross rho = " << rho << " /(mb*mm), dE = " << dE << " MeV" << std::endl;
-   for (Int_t i = 0; i < Ebin; i++){
-      //      Int_t nbin = Ebin - i +1;
-      Double_t Y = 0;
-      Double_t dz = -1;
-      Double_t Etem = -1;
-      Double_t sigm = -1;
-      Double_t err_sigm = -1;
-      Etem = Emax - dE * i;
-      if (est_vertz(vertz_para, 2 * Etem) < 0 && est_vertz(vertz_para, 2 * (Etem - dE)) < 0){
-         continue;
-      }
-      else if (est_vertz(vertz_para, 2 * Etem) < 0){
-         dz = est_vertz(vertz_para, 2 * (Etem - dE));
-      }
-      else {
-         dz = est_vertz(vertz_para, 2 * (Etem - dE)) - est_vertz(vertz_para, 2 * Etem);
-      }
-      //      std::cout << "debug: for cross i = " << i << ", Etem = " << Etem << ", Elab = " << Etem * 2 << ", z = " << est_vertz(vertz_para, 2 * Etem) << std::endl;
-      /*
-      if (nbin != h_Ebcm_gsgs_cm90_cs -> FindBin(Etem)){
-         std::cout << "Somthing worng with nbin in cross-section calculation!! i: " << i << ", Etem: " << Etem << ", dz: " << dz
-                     << ", nbin: " << nbin << ", findbin: " << h_Ebcm_gsgs_cm90_cs -> FindBin(Etem) << std::endl;
-      }
-      */
-      Y = h_Ebcm_gsgs_cm90_cs -> Integral(h_Ebcm_gsgs_cm90_cs -> FindBin(Etem - dE), h_Ebcm_gsgs_cm90_cs -> FindBin(Etem));
-      /*
-      std::cout << "debug: cross-section calculation!! i: " << i << ", Etem: " << Etem << ", z = " << est_vertz(vertz_para, 2 * Etem)
-                  << ", z' = " << est_vertz(vertz_para, 2 * (Etem - dE)) << ", dz: " << dz << "Y = " << Y << std::endl;
-      std::cout << "debug: for cross i = " << i << ", Etem = " << Etem << ", Elab = " << Etem * 2 
-                  << ", z = " << est_vertz(vertz_para, 2 * Etem) << ", start bin = " << h_Ebcm_gsgs_cm90_cs -> FindBin(Etem) 
-                  << ", endbin = " << h_Ebcm_gsgs_cm90_cs -> FindBin(Etem -dE) << ", Y = " << Y << std::endl;
-      */
-      sigm = Y / n_b / rho / dz / domega;
-      err_sigm = TMath::Sqrt(Y) / n_b / rho / dz / domega;
-      /*
-      std::cout << "debug: cross-section calculation!! i: " << i << ", Y: " << Y << ", n_b: " << n_b << ", rho: " << rho
-                  << ", dz: " << dz << ", domega: " << domega << ", Y: " << Y << ", sigm: " << sigm << std::endl;
-      */
-      sig_E[0].push_back(Etem - dE /2);
-      sig_E[1].push_back(sigm);
-      sig_E[2].push_back(err_sigm);
-   }
-   /*
-   if (Ebin != sig_E.at(0).size()){
-      std::cout << "Somthing worng with n_data in cross-section calculation!! Ebin: " << Ebin << ", sig_E: " << sig_E.at(0).size() << std::endl;
-   }
-   */
-   // need to check the code from here
-   /*
-   std::cout << "Starting cross-section calculation." << std::endl;
-
-   // 元のヒストグラムと同じbin配置で新しいhistを作成
+   // Make clone histogram which is same as bin arrangement
    TH2F *h_cross_gsgs = static_cast<TH2F*>(h_Ebcm_theta_gsgs_rebin->Clone("h_cross_gsgs"));
-
    h_cross_gsgs->Reset();
    h_cross_gsgs->SetDirectory(0);
-
    h_cross_gsgs->SetTitle("Differential cross section (gsgs);" "Reaction energy (c.m.) [MeV];""#theta_{c.m.} [deg];""d#sigma/d#Omega [mb/sr]");
-
+   //  Check the hist
    if (!h_cross_gsgs->GetSumw2N()){
       h_cross_gsgs->Sumw2();
    }
-
-   // X軸とY軸の情報を取得
+   //  Get the info of x and y axis
    const TAxis *xaxis = h_Ebcm_theta_gsgs_rebin->GetXaxis();
    const TAxis *yaxis = h_Ebcm_theta_gsgs_rebin->GetYaxis();
-
    const Int_t nx = xaxis->GetNbins();
    const Int_t ny = yaxis->GetNbins();
-
-   // エネルギーの有効範囲（LISEデータに基づく）
+   //  Get the range of energy by LISE++
    const Double_t Ecm_min = lise_data.back().second / 2.;
    const Double_t Ecm_max = lise_data.front().second / 2.;
-
-   // 有効な断面積が得られたbinを管理
+   //  For the effective range of cross_section
    std::vector<bool> valid_cs(h_cross_gsgs->GetNcells(), false);
-
    if (vertz_para.size() != 6 || !std::isfinite(n_b) || n_b <= 0. || !std::isfinite(rho) || rho <= 0.) {
-      //need to change to cout or cerr
-      throw std::invalid_argument("Invalid cross-section parameters");
+      std::cout << "Warning: Invalid cross-section parameters. Finishing this macro..." << std::endl << std::endl;
+      //      throw std::invalid_argument("Invalid cross-section parameters");
    }
 
    // Loop over energy bins
    for (Int_t ix = 1; ix <= nx; ix++) {
-      // 重心系反応エネルギーの上下限
+      //  Set the range of reaction energy in c.m.
       const Double_t E_min = xaxis->GetBinLowEdge(ix);
       const Double_t E_max = xaxis->GetBinUpEdge(ix);
-      // エネルギー較正範囲外のbinを除外
+      //  Skip the bin out of the energy range
       if (E_min < Ecm_min || E_max > Ecm_max){
          continue;
       }
-
-      // エネルギーからvertex zを計算
+      //  Get the vertex z from energy by est_verz function
       const Double_t z_min = est_vertz(vertz_para, 2. * E_max);
       const Double_t z_max = est_vertz(vertz_para, 2. * E_min);
-
-      // 有効な標的厚さ
       const Double_t dz = z_max - z_min;
-
+      //  Skip the bin out of the vertex z range
       if (!std::isfinite(z_min) || !std::isfinite(z_max) || z_min < 0. || dz <= 0.){
          continue;
       }
 
       // Loop over angle bins
       for (Int_t iy = 1; iy <= ny; iy++) {
-         // 散乱角度の上下限（deg -> rad）
+         //  Set the range of angle in c.m., change from deg to rad, and calculate solid angle
          const Double_t theta_min = yaxis->GetBinLowEdge(iy) * TMath::DegToRad();
          const Double_t theta_max = yaxis->GetBinUpEdge(iy) * TMath::DegToRad();
-         // 立体角
          const Double_t domega = 2. * TMath::Pi() * (std::cos(theta_min) - std::cos(theta_max));
+         //  Skip the solid angle out of the range
          if (!std::isfinite(domega) || domega <= 0.){
             continue;
          }
-         // bin内のカウントと統計誤差
+         //  Get the count and statistical error in the bin
          const Double_t Y = h_Ebcm_theta_gsgs_rebin->GetBinContent(ix, iy);
          const Double_t err_Y = h_Ebcm_theta_gsgs_rebin->GetBinError(ix, iy);
-         // 規格化係数
-         const Double_t norm = n_b * rho * dz * domega;
-         // 微分断面積と統計誤差
-         const Double_t sigm = Y / norm;
-         const Double_t err_sigm = err_Y / norm;
 
-         // 新しいhistに格納
+         // Calculate differential cross section and statistial error
+         const Double_t sigm = Y / n_b / rho / dz / domega;
+         const Double_t err_sigm = err_Y / n_b / rho / dz / domega;
+
+         // Fill the data to new hist
          h_cross_gsgs->SetBinContent(ix, iy, sigm);
          h_cross_gsgs->SetBinError(ix, iy, err_sigm);
          valid_cs[h_cross_gsgs->GetBin(ix, iy)] = true;
       }
    }
+   std::cout << "Finished cross-section calculation. Making cross-section hists" << "\r" << std::flush;
 
-   std::cout << "Finished cross-section calculation." << std::endl;
-
-   // make the hist for cross-section
-   // 既存データの初期化
-   for (auto &v : sig_E){
+   // Make the hist for cross-section
+   //  Initialize data
+   for (auto &v : sig_E_90){
       v.clear();
    }
-
-   // 90度に対応するbinを取得
+   //  Get the data of 90 deg
    const Int_t iy = h_cross_gsgs->GetYaxis()->FindFixBin(90.);
-
-   // Energy loop
+   //  Energy loop
    for (Int_t ix = 1; ix <= h_cross_gsgs->GetNbinsX(); ix++) {
       Int_t bin = h_cross_gsgs->GetBin(ix, iy);
       if (!valid_cs[bin]){
@@ -1465,19 +1396,15 @@ void c12_12c12c_ana_76matm_vertcorre(){
       const Double_t E = h_cross_gsgs->GetXaxis()->GetBinCenter(ix);
       const Double_t sigm = h_cross_gsgs->GetBinContent(ix, iy);
       const Double_t err_sigm = h_cross_gsgs->GetBinError(ix, iy);
-
-      sig_E[0].push_back(E);
-      sig_E[1].push_back(sigm);
-      sig_E[2].push_back(err_sigm);
+      sig_E_90[0].push_back(E);
+      sig_E_90[1].push_back(sigm);
+      sig_E_90[2].push_back(err_sigm);
    }
-   TGraphErrors *g_cross_gsgs_cm90 =
-      new TGraphErrors(sig_E[0].size(), sig_E[0].data(), sig_E[1].data(), nullptr, sig_E[2].data());
 
-   g_cross_gsgs_cm90->SetTitle("Excitation function at 90 deg;" "Reaction energy (c.m.) [MeV];" "d#sigma/d#Omega [mb/sr]");
-   g_cross_gsgs_cm90->SetMarkerStyle(20);
-   g_cross_gsgs_cm90->Draw("AP");
-   */
-   // to here
+   TGraphErrors *sigma_Ebcm_gsgs_cm90 =
+      new TGraphErrors(sig_E_90[0].size(), sig_E_90[0].data(), sig_E_90[1].data(), nullptr, sig_E_90[2].data());
+
+   TGraphErrors *hist_temp = (TGraphErrors*) sigma_Ebcm_gsgs_cm90->Clone("hist_temp");
 
 #endif
    // need to delete from here
@@ -1545,10 +1472,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   scale_gsgs_cm90 -> SetMinimum(gmin_ori);
    //   scale_gsgs_cm90 -> SetMaximum(gmax_ori);
    */
-
-   TGraph *sigma_Ebcm_gsgs_cm90 = new TGraph(sig_E.at(0).size(), sig_E.at(0).data(), sig_E.at(1).data());
-   TGraphErrors *sigma_Ebcm_gsgs_cm90_e = new TGraphErrors(sig_E.at(0).size(), sig_E.at(0).data(), sig_E.at(1).data(), 0, sig_E.at(2).data());
-   //   TGraph *sigma_Ebcm_gsgs_cm90_sub = (TGraph*) sigma_Ebcm_gsgs_cm90 -> Clone("sigma_Ebcm_gsgs_cm90_sub");
 
 #ifdef nom_check
    TCanvas *c1 = new TCanvas("c1", "c1");
@@ -2852,99 +2775,6 @@ void c12_12c12c_ana_76matm_vertcorre(){
 
    TCanvas *c51 = new TCanvas("c51", "c51");
    c51->cd();
-   sigma_Ebcm_gsgs_cm90->SetMarkerStyle(20);
-   sigma_Ebcm_gsgs_cm90->SetMarkerSize(1.2);
-   sigma_Ebcm_gsgs_cm90->SetMarkerColor(kBlue);
-   sigma_Ebcm_gsgs_cm90->SetLineColor(kBlue);
-   sigma_Ebcm_gsgs_cm90->SetTitle("Reaction energy in c.m. vs cross section");
-   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
-   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetTitle("rough cross section [mb/sr]");
-   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetLimits(0, 35);
-   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetRangeUser(1e-2, 1e+2);
-   sigma_Ebcm_gsgs_cm90->Draw("APL");
-   emlin_90->Draw("PL same");
-   wiela_gsgs_90->Draw("PL same");
-   reill_90->Draw("PL same");
-   gPad->SetLogy();
-
-   TLegend *leg1 = new TLegend(0.68, 0.70, 0.90, 0.90);
-   leg1->SetTextFont(42);
-   leg1->SetTextSize(0.035);
-   leg1->SetFillStyle(0);
-   leg1->SetBorderSize(1);
-   leg1->AddEntry(sigma_Ebcm_gsgs_cm90, "This work", "PL");
-   //   leg1->AddEntry(emlin_90, "H.Emling et.al", "PL");
-   //   leg1->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
-   leg1->AddEntry(reill_90, "W.Reilly et.al", "PL");
-   leg1->Draw("same");
-   c51->Update();
-   //   c51->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_logy.pdf"));
-
-   /*
-   TCanvas *c51_scale = new TCanvas("c51_scale", "c51_scale");
-   c51_scale->cd();
-   h_Ebcm_gsgs_cm90->SetDirectory(0);
-   h_Ebcm_gsgs_cm90->SetLineColor(kBlue);
-   h_Ebcm_gsgs_cm90->SetLineWidth(2);
-   h_Ebcm_gsgs_cm90->SetMinimum(0.5);
-   h_Ebcm_gsgs_cm90->SetMaximum(1e+2);
-   h_Ebcm_gsgs_cm90->GetXaxis()->SetRangeUser(0, 35);
-   h_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("E_{beam.cm} [MeV]");
-   h_Ebcm_gsgs_cm90->SetTitle(Form("Estimated E_{beam.cm} (12c12c, gsgs, 43<#theta_1<47 or 43<#theta_2<47)"));
-   gPad->SetLogy();
-   h_Ebcm_gsgs_cm90->Draw("HIST");
-   scale_gsgs_cm90->SetMinimum(5);
-   scale_gsgs_cm90->SetMaximum(1e+2);
-   scale_gsgs_cm90->Draw("PL same");
-   gPad->Update();
-   // set second y-axis for cross section
-   Double_t xr2 = gPad->GetUxmax();
-   Double_t ymin2 = h_Ebcm_gsgs_cm90->GetMinimum();
-   Double_t ymax2 = h_Ebcm_gsgs_cm90->GetMaximum();
-   TGaxis *r_axis2 = new TGaxis(xr2, ymin2, xr2, ymax2, 5, 500, 510, "+LG");
-   r_axis2->SetTitle("cross section [mb/sr]");
-   r_axis2->SetLineColor(kBlack);
-   r_axis2->SetLabelColor(kBlack);
-   r_axis2->SetTitleColor(kBlack);
-   r_axis2->Draw();
-   c51_scale->Update();
-   */
-
-   TCanvas *c52 = new TCanvas("c52", "c52");
-   c52->cd();
-   sigma_Ebcm_gsgs_cm90_e->SetMarkerStyle(20);
-   sigma_Ebcm_gsgs_cm90_e->SetMarkerSize(1.2);
-   sigma_Ebcm_gsgs_cm90_e->SetMarkerColor(kBlue);
-   sigma_Ebcm_gsgs_cm90_e->SetLineColor(kBlue);
-   sigma_Ebcm_gsgs_cm90_e->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
-   sigma_Ebcm_gsgs_cm90_e->GetYaxis()->SetTitle("rough cross section [mb/sr]");
-   sigma_Ebcm_gsgs_cm90_e->SetTitle("Reaction energy in c.m. vs cross section with error");
-   sigma_Ebcm_gsgs_cm90_e->GetXaxis()->SetLimits(0, 35);
-   sigma_Ebcm_gsgs_cm90_e->GetYaxis()->SetRangeUser(1e-2, 1e+2);
-   sigma_Ebcm_gsgs_cm90_e->Draw("APL");
-   //   emlin_90->Draw("PL same");
-   //   wiela_gsgs_90->Draw("PL same");
-   reill_90->Draw("PL same");
-   gPad->SetLogy();
-
-   TLegend *leg2 = new TLegend(0.68, 0.70, 0.90, 0.90);
-   leg2->SetTextFont(42);
-   leg2->SetTextSize(0.035);
-   leg2->SetFillStyle(0);
-   leg2->SetBorderSize(1);
-   leg2->AddEntry(sigma_Ebcm_gsgs_cm90, "This work", "PL");
-   //   leg2->AddEntry(emlin_90, "H.Emling et.al", "PL");
-   //   leg2->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
-   leg2->AddEntry(reill_90, "W.Reilly et.al", "PL");
-   leg2->Draw("same");
-   c52->Update();
-   //   c52->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90_error.pdf"));
-
-#endif
-
-   TCanvas *c60 = new TCanvas("c60", "c60", 1000, 1000);
-   c60->Divide(2,2);
-   c60->cd(1);
    h_Ebcm_theta_gsgs_rebin->SetDirectory(0);
    h_Ebcm_theta_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{c.m.} (small) in gsgs");
    h_Ebcm_theta_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
@@ -2952,7 +2782,19 @@ void c12_12c12c_ana_76matm_vertcorre(){
    gPad->SetLogz();
    h_Ebcm_theta_gsgs_rebin->SetMinimum(1);
    h_Ebcm_theta_gsgs_rebin->Draw("colz");
-   c60->cd(2);
+   //   c51->SaveAs(Form("./can_output/Ebcm_theta_gsgs.pdf"));
+
+   TCanvas *c52 = new TCanvas("c52", "c52", 1000, 1000);
+   c52->Divide(2,2);
+   c52->cd(1);
+   h_Ebcm_theta_gsgs_rebin->SetDirectory(0);
+   h_Ebcm_theta_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{c.m.} (small) in gsgs");
+   h_Ebcm_theta_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
+   h_Ebcm_theta_gsgs_rebin->GetYaxis()->SetTitle("#theta_{c.m.} [deg]");
+   gPad->SetLogz();
+   h_Ebcm_theta_gsgs_rebin->SetMinimum(1);
+   h_Ebcm_theta_gsgs_rebin->Draw("colz");
+   c52->cd(2);
    h_Ebcm_theta1_gsgs_rebin->SetDirectory(0);
    h_Ebcm_theta1_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{1, c.m.} in gsgs");
    h_Ebcm_theta1_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
@@ -2960,7 +2802,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    gPad->SetLogz();
    h_Ebcm_theta1_gsgs_rebin->SetMinimum(1);
    h_Ebcm_theta1_gsgs_rebin->Draw("colz");
-   c60->cd(3);
+   c52->cd(3);
    h_Ebcm_theta2_gsgs_rebin->SetDirectory(0);
    h_Ebcm_theta2_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{c.m.} in gsgs");
    h_Ebcm_theta2_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
@@ -2968,7 +2810,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    gPad->SetLogz();
    h_Ebcm_theta2_gsgs_rebin->SetMinimum(1);
    h_Ebcm_theta2_gsgs_rebin->Draw("colz");
-   c60->cd(4);
+   c52->cd(4);
    h_Ebcm_theta_all_gsgs_rebin->SetDirectory(0);
    h_Ebcm_theta_all_gsgs_rebin->SetTitle("Reaction energy in c.m. vs #theta_{c.m.} in gsgs");
    h_Ebcm_theta_all_gsgs_rebin->GetXaxis()->SetTitle("E_{c.m.} [MeV]");
@@ -2977,15 +2819,77 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_Ebcm_theta_all_gsgs_rebin->SetMinimum(1);
    h_Ebcm_theta_all_gsgs_rebin->Draw("colz");
 
-   TCanvas *c61 = new TCanvas("c61", "c61");
-   c61->cd();
+   TCanvas *c53 = new TCanvas("c53", "c53");
+   c53->cd();
+   sigma_Ebcm_gsgs_cm90->SetMarkerStyle(20);
+   sigma_Ebcm_gsgs_cm90->SetMarkerSize(1.2);
+   sigma_Ebcm_gsgs_cm90->SetMarkerColor(kBlue);
+   sigma_Ebcm_gsgs_cm90->SetLineColor(kBlue);
+   sigma_Ebcm_gsgs_cm90->SetTitle("Excitation function of cross-section at 90 deg");
+   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetTitle("Reaction energy (c.m.) [MeV]");
+   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetTitle("rough d#sigma/d#Omega [mb/sr]");
+   sigma_Ebcm_gsgs_cm90->GetXaxis()->SetLimits(0, 35);
+   sigma_Ebcm_gsgs_cm90->GetYaxis()->SetRangeUser(1e-2, 1e+2);
+   sigma_Ebcm_gsgs_cm90->Draw("APL");
+   reill_90->Draw("PL same");
+   emlin_90->Draw("PL same");
+   //   wiela_gsgs_90->Draw("PL same");
+   gPad->SetLogy();
+
+   TLegend *leg1 = new TLegend(0.68, 0.70, 0.90, 0.90);
+   leg1->SetTextFont(42);
+   leg1->SetTextSize(0.035);
+   leg1->SetFillStyle(0);
+   leg1->SetBorderSize(1);
+   leg1->AddEntry(sigma_Ebcm_gsgs_cm90, "This work", "PL");
+   leg1->AddEntry(reill_90, "W.Reilly et.al", "PL");
+   leg1->AddEntry(emlin_90, "H.Emling et.al", "PL");
+   //   leg1->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
+   leg1->Draw("same");
+   c53->Update();
+   //   c53->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90.pdf"));
+
+   TCanvas *c54 = new TCanvas("c54", "c54");
+   c54->cd();
+   hist_temp->SetMarkerStyle(20);
+   hist_temp->SetMarkerSize(1.2);
+   hist_temp->SetMarkerColor(kBlue);
+   hist_temp->SetLineColor(kBlue);
+   hist_temp->SetTitle("Excitation function of cross-section at 90 deg");
+   hist_temp->GetXaxis()->SetTitle("Reaction energy (c.m.) [MeV]");
+   hist_temp->GetYaxis()->SetTitle("rough d#sigma/d#Omega [mb/sr]");
+   hist_temp->GetXaxis()->SetLimits(0, 35);
+   //   hist_temp->GetYaxis()->SetRangeUser(1e-2, 1e+2);
+   hist_temp->Draw("APL");
+   reill_90->Draw("PL same");
+   emlin_90->Draw("PL same");
+   //   wiela_gsgs_90->Draw("PL same");
+   //   gPad->SetLogy();
+
+   TLegend *leg2 = new TLegend(0.68, 0.70, 0.90, 0.90);
+   leg2->SetTextFont(42);
+   leg2->SetTextSize(0.035);
+   leg2->SetFillStyle(0);
+   leg2->SetBorderSize(1);
+   leg2->AddEntry(sigma_Ebcm_gsgs_cm90, "This work", "PL");
+   leg2->AddEntry(reill_90, "W.Reilly et.al", "PL");
+   leg2->AddEntry(emlin_90, "H.Emling et.al", "PL");
+   //   leg2->AddEntry(wiela_gsgs_90, "R.Wieland et.al", "PL");
+   leg2->Draw("same");
+   c54->Update();
+   //   c54->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90.pdf"));
+
+#endif
+
+   TCanvas *c60 = new TCanvas("c60", "c60");
+   c60->cd();
    h_dif_thetalab_gsgs->SetDirectory(0);
    h_dif_thetalab_gsgs->SetTitle("Difference of #theta in gsgs");
    h_dif_thetalab_gsgs->GetXaxis()->SetTitle("diff #theta [deg]");
    h_dif_thetalab_gsgs->Draw("");
 
-   TCanvas *c62 = new TCanvas("c62", "c62");
-   c62->cd();
+   TCanvas *c61 = new TCanvas("c61", "c61");
+   c61->cd();
    h_ave_philab_gsgs_Ere->SetDirectory(0);
    h_ave_philab_gsgs_Ere->SetLineColor(kBlue);
    //   h_ave_philab_gsgs_Ere->SetLineWidth(2);
@@ -3195,11 +3099,10 @@ void c12_12c12c_ana_76matm_vertcorre(){
    f_Ebeam->Write("f_Ebeam_vertz");
    f_vertz->Write("f_vertz_Ebeam");
 
-   sigma_Ebcm_gsgs_cm90->Write("cs_thiswork_gsgs_theta_90_Ecm_0-35MeV");
-   sigma_Ebcm_gsgs_cm90_e->Write("cs_thiswork_gsgs_theta_90_Ecm_0-35MeV_error");
-   emlin_90->Write("cs_emlin_gsgs_theta_90_Ecm_10-38MeV");
-   reill_90->Write("cs_reill_gsgs_theta_90_Ecm_13-38MeV");
-   wiela_gsgs_90->Write("cs_wiela_gsgs_theta_90_Ecm_20-30MeV");
+   sigma_Ebcm_gsgs_cm90->Write("cs_thiswork_gsgs_theta_90");
+   emlin_90->Write("cs_emlin_gsgs_theta_90_Ecm_10_38MeV");
+   reill_90->Write("cs_reill_gsgs_theta_90_Ecm_13_38MeV");
+   wiela_gsgs_90->Write("cs_wiela_gsgs_theta_90_Ecm_20_30MeV");
    Results->Close();
 
    // cout of information
@@ -3254,7 +3157,7 @@ TGraph* ReadKinematics(TString kineFileName, TString ReturnType){
    double tcm, t3lab, e3lab, t4lab, e4lab;
    string line;
    while (getline(*kineStr, line)){
-      if(line.empty() || line[0] == '#'){
+      if (line.empty() || line[0] == '#'){
          continue;
       }
       istringstream iss(line);
@@ -3347,7 +3250,7 @@ void draw_dep(TString cname, TString states, TString LineType, Int_t n_group, In
       std::cout << std::endl;
       std::cout << "Canvas info; canvas: " << cname << ", states: " << states << ", type: " << LineType << std::endl;
    }
-   else{
+   else {
       std::cout << "Warning!! Invalid LineType specified. No lines will be drawn." << std::endl;
    } 
 
@@ -3573,14 +3476,14 @@ TGraph* read_crosssection(TString crossFile){
    }
    string line;
    while (getline(*crossStr, line)){
-      if(line.empty() || line[0] == '#'){
+      if (line.empty() || line[0] == '#'){
          continue;
       }
       istringstream iss(line);
       if (iss >> E >> cs){
          data.emplace_back(E, cs);
       }
-      else{
+      else {
       std::cerr << "failed to parse line: " << line << std::endl;
       }
    }
@@ -3601,7 +3504,7 @@ TGraph* read_crosssection(TString crossFile){
       plot.at(0).push_back(data[i].first);
       plot.at(1).push_back(data[i].second);
    }
-   if(n_cs != plot.at(0).size()){
+   if (n_cs != plot.at(0).size()){
       std::cout << "something wrong about filling data in making TGraph of cross section!!!"<<std::endl;
       std::cout << "  skipping drawing of cross section!!!"<<std::endl;
    }
@@ -3634,14 +3537,14 @@ TGraph* read_crosssection_lab(TString crossFile){
    }
    string line;
    while (getline(*crossStr, line)){
-      if(line.empty() || line[0] == '#'){
+      if (line.empty() || line[0] == '#'){
          continue;
       }
       istringstream iss(line);
       if (iss >> Elab >> cs){
          data.emplace_back(Elab/2, cs);
       }
-      else{
+      else {
       std::cerr << "failed to parse line: " << line << std::endl;
       }
    }
@@ -3662,7 +3565,7 @@ TGraph* read_crosssection_lab(TString crossFile){
       plot.at(0).push_back(data[i].first);
       plot.at(1).push_back(data[i].second);
    }
-   if(n_cs != plot.at(0).size()){
+   if (n_cs != plot.at(0).size()){
       std::cout << "something wrong about filling data in making TGraph of cross section!!!"<<std::endl;
       std::cout << "  skipping drawing of cross section!!!"<<std::endl;
    }
