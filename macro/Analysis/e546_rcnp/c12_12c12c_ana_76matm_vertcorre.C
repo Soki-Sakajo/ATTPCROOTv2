@@ -106,8 +106,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    const Double_t w_theta = 0.1;
    const Int_t nE = std::lround(Emax/w_E);
    const Int_t nTheta = std::lround(180/w_theta);
-   //   const Double_t re_dE = dE/2; // for Rebin of x
-   const Double_t re_dE = dE; // for Rebin of x
+   const Double_t re_dE = dE/2; // for Rebin of x
    const Double_t re_dtheta = 8; // for Rebin of y
 
    bool kine_comp_b = false;
@@ -437,6 +436,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    TH1D *h_sum_theta_exex = new TH1D("h_sum_theta_exex", "h_sum_theta_exex;theta", 80, 70, 110);
 
    TH1D *h_dif_thetalab_gsgs = new TH1D("h_dif_thetalab_gsgs", "h_dif_thetalab_gsgs;theta", 180, -89, 91);
+   TH1D *h_dif_thetalab_gsgs_Ere = new TH1D("h_dif_thetalab_gsgs_Ere", "h_dif_thetalab_gsgs_Ere;theta", 180, -89, 91);
 
    // ... .. theta vs theta
    TH2F *h_thetalab_thetalab_cut12c_ela = new TH2F("h_thetalab_thetalab_cut12c_ela", "h_thetalab_thetalab_cut12c_ela", 200, 0, 100, 200, 0, 100);
@@ -1176,6 +1176,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
                         h_Ebcm_theta_all_gsgs->Fill(Ebeam_cm, track_theta[1]*2);
                         if (Ebeam_cm > 30 ){
                            h_ave_philab_gsgs_Ere->Fill(ave_phi);
+                           h_dif_thetalab_gsgs_Ere->Fill(track_theta[0] - track_theta[1]);
                         }
                         if (!kine_comp_b){
                            h_sumkine_verz_gsgs->Fill(vtz, SumkineE);
@@ -2871,7 +2872,7 @@ void c12_12c12c_ana_76matm_vertcorre(){
    //   c54->SaveAs(Form("./can_output/sigma_Ebcm_gsgs_cm90.pdf"));
 
 #endif
-/*
+
    TCanvas *c60 = new TCanvas("c60", "c60");
    c60->cd();
    h_dif_thetalab_gsgs->SetDirectory(0);
@@ -2888,7 +2889,13 @@ void c12_12c12c_ana_76matm_vertcorre(){
    h_ave_philab_gsgs_Ere->SetTitle(Form("average of Phi_lab (gsgs, Ere > 30 MeV)"));
    h_ave_philab_gsgs_Ere->GetXaxis()->SetTitle("ave_phi [deg]");
    h_ave_philab_gsgs_Ere->Draw("");
-*/
+
+   TCanvas *c62 = new TCanvas("c62", "c62");
+   c62->cd();
+   h_dif_thetalab_gsgs_Ere->SetDirectory(0);
+   h_dif_thetalab_gsgs_Ere->SetTitle("Difference of #theta (gsgs, Ere > 30 MeV)");
+   h_dif_thetalab_gsgs_Ere->GetXaxis()->SetTitle("diff #theta [deg]");
+   h_dif_thetalab_gsgs_Ere->Draw("");
 
    // Saving histograms in a .root file ...
    Results->cd();
